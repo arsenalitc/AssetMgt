@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Maintenance Request Sequences -->
+        <record id="seq_maintenance_request_equipment" model="ir.sequence">
+            <field name="name">Equipment Maintenance Request</field>
+            <field name="code">maintenance.request.equipment</field>
+            <field name="prefix">EQ</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_maintenance_request_tool" model="ir.sequence">
+            <field name="name">Tool Maintenance Request</field>
+            <field name="code">maintenance.request.tool</field>
+            <field name="prefix">TL</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_maintenance_request_imd" model="ir.sequence">
+            <field name="name">IMD Maintenance Request</field>
+            <field name="code">maintenance.request.imd</field>
+            <field name="prefix">IMD</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_maintenance_request_building" model="ir.sequence">
+            <field name="name">Building Maintenance Request</field>
+            <field name="code">maintenance.request.building</field>
+            <field name="prefix">BLD</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_maintenance_request_it" model="ir.sequence">
+            <field name="name">IT Maintenance Request</field>
+            <field name="code">maintenance.request.it</field>
+            <field name="prefix">IT</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Asset Contract Sequences -->
+        <record id="seq_asset_contract" model="ir.sequence">
+            <field name="name">Asset Contract</field>
+            <field name="code">asset.contract</field>
+            <field name="prefix">CON</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_asset_contract_amc" model="ir.sequence">
+            <field name="name">AMC Contract</field>
+            <field name="code">asset.contract.amc</field>
+            <field name="prefix">AMC</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_asset_contract_cmc" model="ir.sequence">
+            <field name="name">CMC Contract</field>
+            <field name="code">asset.contract.cmc</field>
+            <field name="prefix">CMC</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Asset Management Sequences -->
+        <record id="seq_asset_handover" model="ir.sequence">
+            <field name="name">Asset Handover</field>
+            <field name="code">asset.handover</field>
+            <field name="prefix">HO</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_asset_condemnation" model="ir.sequence">
+            <field name="name">Asset Condemnation</field>
+            <field name="code">asset.condemnation</field>
+            <field name="prefix">COND</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_asset_gate_pass" model="ir.sequence">
+            <field name="name">Asset Gate Pass</field>
+            <field name="code">asset.gate.pass</field>
+            <field name="prefix">GP</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_asset_incident" model="ir.sequence">
+            <field name="name">Asset Incident</field>
+            <field name="code">asset.incident</field>
+            <field name="prefix">INC</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_asset_loan" model="ir.sequence">
+            <field name="name">Asset Loan</field>
+            <field name="code">asset.loan</field>
+            <field name="prefix">LOAN</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

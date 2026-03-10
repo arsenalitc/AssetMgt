@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Gate Pass Report Action -->
+    <record id="action_report_gate_pass" model="ir.actions.report">
+        <field name="name">Gate Pass Report</field>
+        <field name="model">asset.gate.pass</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">aitc_hospital_asset_management.report_gate_pass_template</field>
+        <field name="report_file">aitc_hospital_asset_management.report_gate_pass_template</field>
+        <field name="binding_model_id" ref="model_asset_gate_pass"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+
+    <!-- Gate Pass Report Template -->
+    <template id="report_gate_pass_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <!-- Custom CSS for professional print output -->
+                        <style>
+                            .gate-pass-report {
+                                font-family: 'Helvetica', 'Arial', sans-serif;
+                                font-size: 11pt;
+                            }
+                            .report-header {
+                                text-align: center;
+                                border-bottom: 3px solid #e74c3c;
+                                padding-bottom: 15px;
+                                margin-bottom: 20px;
+                            }
+                            .report-title {
+                                font-size: 20pt;
+                                font-weight: bold;
+                                color: #e74c3c;
+                                margin-bottom: 5px;
+                            }
+                            .report-subtitle {
+                                font-size: 12pt;
+                                color: #7f8c8d;
+                            }
+                            .gate-pass-type {
+                                display: inline-block;
+                                padding: 6px 15px;
+                                border-radius: 4px;
+                                font-weight: bold;
+                                font-size: 12pt;
+                                margin: 10px 0;
+                            }
+                            .type-returnable {
+                                background-color: #3498db;
+                                color: white;
+                            }
+                            .type-non-returnable {
+                                background-color: #e67e22;
+                                color: white;
+                            }
+                            .info-section {
+                                margin-bottom: 20px;
+                            }
+                            .section-title {
+                                font-size: 13pt;
+                                font-weight: bold;
+                                color: #e74c3c;
+                                background-color: #fadbd8;
+                                padding: 8px 12px;
+                                margin-bottom: 10px;
+                                border-left: 4px solid #e74c3c;
+                            }
+                            .info-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-bottom: 15px;
+                            }
+                            .info-table td {
+                                padding: 6px 10px;
+                                border: 1px solid #ddd;
+                            }
+                            .info-label {
+                                font-weight: bold;
+                                width: 35%;
+                                background-color: #f8f9fa;
+                                color: #2c3e50;
+                            }
+                            .info-value {
+                                width: 65%;
+                            }
+                            .item-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-top: 10px;
+                            }
+                            .item-table th {
+                                background-color: #e74c3c;
+                                color: white;
+                                padding: 8px;
+                                text-align: left;
+                                font-weight: bold;
+                            }
+                            .item-table td {
+                                padding: 6px 8px;
+                                border: 1px solid #ddd;
+                            }
+                            .item-table tr:nth-child(even) {
+                                background-color: #f8f9fa;
+                            }
+                            .approval-section {
+                                margin-top: 30px;
+                                page-break-inside: avoid;
+                            }
+                            .approval-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-bottom: 20px;
+                            }
+                            .approval-table th {
+                                background-color: #34495e;
+                                color: white;
+                                padding: 8px;
+                                text-align: left;
+                                font-weight: bold;
+                                border: 1px solid #2c3e50;
+                            }
+                            .approval-table td {
+                                padding: 8px;
+                                border: 1px solid #ddd;
+                            }
+                            .approved {
+                                color: #27ae60;
+                                font-weight: bold;
+                            }
+                            .pending {
+                                color: #f39c12;
+                                font-weight: bold;
+                            }
+                            .security-section {
+                                border: 2px solid #2c3e50;
+                                padding: 15px;
+                                margin-top: 20px;
+                                background-color: #ecf0f1;
+                            }
+                            .security-title {
+                                font-size: 14pt;
+                                font-weight: bold;
+                                color: #2c3e50;
+                                margin-bottom: 15px;
+                                text-align: center;
+                            }
+                            .signature-section {
+                                margin-top: 30px;
+                                page-break-inside: avoid;
+                            }
+                            .signature-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                            }
+                            .signature-cell {
+                                width: 50%;
+                                padding: 15px;
+                                text-align: center;
+                                border: 1px solid #ddd;
+                                vertical-align: bottom;
+                            }
+                            .signature-line {
+                                border-top: 2px solid #2c3e50;
+                                margin-top: 50px;
+                                padding-top: 8px;
+                                font-weight: bold;
+                            }
+                            .signature-info {
+                                font-size: 9pt;
+                                color: #7f8c8d;
+                                margin-top: 5px;
+                            }
+                            .text-muted {
+                                color: #7f8c8d;
+                            }
+                            .warning-box {
+                                background-color: #fff3cd;
+                                border: 2px solid #ffc107;
+                                padding: 10px;
+                                margin: 10px 0;
+                                border-radius: 4px;
+                            }
+                            .overdue {
+                                color: #e74c3c;
+                                font-weight: bold;
+                            }
+                        </style>
+
+                        <div class="gate-pass-report">
+                            <!-- Report Header -->
+                            <div class="report-header">
+                                <div class="report-title">GATE PASS</div>
+                                <div class="report-subtitle">For External Repair / Movement</div>
+                                <div>
+                                    <span t-if="doc.gate_pass_type == 'returnable'" class="gate-pass-type type-returnable">RETURNABLE</span>
+                                    <span t-else="" class="gate-pass-type type-non-returnable">NON-RETURNABLE</span>
+                                </div>
+                            </div>
+
+                            <!-- Basic Information -->
+                            <div class="info-section">
+                                <div class="section-title">Gate Pass Information</div>
+                                <table class="info-table">
+                                    <tr>
+                                        <td class="info-label">Gate Pass Number:</td>
+                                        <td class="info-value"><strong><span t-field="doc.name"/></strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-label">Request Date:</td>
+                                        <td class="info-value">
+                                            <span t-field="doc.request_date" t-options='{"widget": "date"}'/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.gate_pass_type == 'returnable'">
+                                        <td class="info-label">Expected Return Date:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.expected_return_date" t-field="doc.expected_return_date" t-options='{"widget": "date"}'/>
+                                            <span t-else="">Not specified</span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.gate_pass_type == 'returnable' and doc.overdue_days > 0">
+                                        <td class="info-label">Overdue Days:</td>
+                                        <td class="info-value">
+                                            <span class="overdue"><span t-field="doc.overdue_days"/> days overdue</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-label">Purpose:</td>
+                                        <td class="info-value"><span t-field="doc.purpose"/></td>
+                                    </tr>
+                                    <tr t-if="doc.request_id">
+                                        <td class="info-label">Related Work Order:</td>
+                                        <td class="info-value"><span t-field="doc.request_id.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-label">Requested By:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.bme_requested_by" t-field="doc.bme_requested_by.name"/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Service Provider Details -->
+                            <div class="info-section">
+                                <div class="section-title">Service Provider Details</div>
+                                <table class="info-table">
+                                    <tr>
+                                        <td class="info-label">Service Provider:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.vendor_id" t-field="doc.vendor_id.name"/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.vendor_address">
+                                        <td class="info-label">Address:</td>
+                                        <td class="info-value"><span t-field="doc.vendor_address"/></td>
+                                    </tr>
+                                    <tr t-if="doc.vendor_contact">
+                                        <td class="info-label">Contact Number:</td>
+                                        <td class="info-value"><span t-field="doc.vendor_contact"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Equipment Details -->
+                            <div class="info-section" t-if="doc.equipment_id">
+                                <div class="section-title">Main Equipment</div>
+                                <table class="info-table">
+                                    <tr>
+                                        <td class="info-label">Equipment Name:</td>
+                                        <td class="info-value"><span t-field="doc.equipment_id.name"/></td>
+                                    </tr>
+                                    <tr t-if="doc.equipment_id.asset_code">
+                                        <td class="info-label">Asset Code:</td>
+                                        <td class="info-value"><span t-field="doc.equipment_id.asset_code"/></td>
+                                    </tr>
+                                    <tr t-if="doc.equipment_id.make or doc.equipment_id.model">
+                                        <td class="info-label">Make/Model:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.equipment_id.make" t-field="doc.equipment_id.make"/>
+                                            <span t-if="doc.equipment_id.model"> / <span t-field="doc.equipment_id.model"/></span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.equipment_id.serial_no">
+                                        <td class="info-label">Serial Number:</td>
+                                        <td class="info-value"><span t-field="doc.equipment_id.serial_no"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Items/Spares List -->
+                            <div class="info-section" t-if="doc.item_ids">
+                                <div class="section-title">Items/Spares Being Sent</div>
+                                <table class="item-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 10%;">Sr. No.</th>
+                                            <th style="width: 45%;">Item Description</th>
+                                            <th style="width: 15%;">Quantity</th>
+                                            <th style="width: 30%;">Serial Number</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="doc.item_ids" t-as="item">
+                                            <td style="text-align: center;"><t t-esc="item_index + 1"/></td>
+                                            <td><span t-field="item.name"/></td>
+                                            <td style="text-align: center;"><span t-field="item.quantity"/></td>
+                                            <td>
+                                                <span t-if="item.serial_no" t-field="item.serial_no"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Approval Section -->
+                            <div class="approval-section">
+                                <div class="section-title">Approval Status</div>
+                                <table class="approval-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 25%;">Approver Level</th>
+                                            <th style="width: 25%;">Status</th>
+                                            <th style="width: 30%;">Approved By</th>
+                                            <th style="width: 20%;">Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>BME Approval</strong></td>
+                                            <td>
+                                                <span t-if="doc.bme_approval" class="approved">✓ APPROVED</span>
+                                                <span t-else="" class="pending">PENDING</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.bme_approver_id" t-field="doc.bme_approver_id.name"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.bme_approval_date" t-field="doc.bme_approval_date" t-options='{"widget": "datetime"}'/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>HOD Approval</strong></td>
+                                            <td>
+                                                <span t-if="doc.hod_approval" class="approved">✓ APPROVED</span>
+                                                <span t-else="" class="pending">PENDING</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.hod_approver_id" t-field="doc.hod_approver_id.name"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.hod_approval_date" t-field="doc.hod_approval_date" t-options='{"widget": "datetime"}'/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Admin Approval</strong></td>
+                                            <td>
+                                                <span t-if="doc.admin_approval" class="approved">✓ APPROVED</span>
+                                                <span t-else="" class="pending">PENDING</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.admin_approver_id" t-field="doc.admin_approver_id.name"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.admin_approval_date" t-field="doc.admin_approval_date" t-options='{"widget": "datetime"}'/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Security Check-Out Section -->
+                            <div class="security-section">
+                                <div class="security-title">SECURITY CHECK-OUT</div>
+                                <table class="info-table">
+                                    <tr>
+                                        <td class="info-label">Checked Out By:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.security_checkout_id" t-field="doc.security_checkout_id.name"/>
+                                            <span t-else="">Pending</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-label">Check-Out Date &amp; Time:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.checkout_date" t-field="doc.checkout_date" t-options='{"widget": "datetime"}'/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.checkout_remarks">
+                                        <td class="info-label">Remarks:</td>
+                                        <td class="info-value"><span t-field="doc.checkout_remarks"/></td>
+                                    </tr>
+                                    <tr t-if="not doc.security_checkout_id">
+                                        <td colspan="2" style="padding: 20px; text-align: center; border: 2px dashed #95a5a6;">
+                                            <div style="font-weight: bold; margin-bottom: 60px;">Security Officer Signature</div>
+                                            <div class="text-muted">Name: ___________________________ Date: _______________</div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Security Check-In Section (for Returnable) -->
+                            <div class="security-section" t-if="doc.gate_pass_type == 'returnable'">
+                                <div class="security-title">SECURITY CHECK-IN</div>
+                                <table class="info-table">
+                                    <tr>
+                                        <td class="info-label">Checked In By:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.security_checkin_id" t-field="doc.security_checkin_id.name"/>
+                                            <span t-else="">Pending</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-label">Check-In Date &amp; Time:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.checkin_date" t-field="doc.checkin_date" t-options='{"widget": "datetime"}'/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.actual_return_date">
+                                        <td class="info-label">Actual Return Date:</td>
+                                        <td class="info-value">
+                                            <span t-field="doc.actual_return_date" t-options='{"widget": "date"}'/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.return_condition">
+                                        <td class="info-label">Return Condition:</td>
+                                        <td class="info-value"><span t-field="doc.return_condition"/></td>
+                                    </tr>
+                                    <tr t-if="doc.checkin_remarks">
+                                        <td class="info-label">Remarks:</td>
+                                        <td class="info-value"><span t-field="doc.checkin_remarks"/></td>
+                                    </tr>
+                                    <tr t-if="not doc.security_checkin_id">
+                                        <td colspan="2" style="padding: 20px; text-align: center; border: 2px dashed #95a5a6;">
+                                            <div style="font-weight: bold; margin-bottom: 60px;">Security Officer Signature</div>
+                                            <div class="text-muted">Name: ___________________________ Date: _______________</div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Important Notice -->
+                            <div class="warning-box" t-if="doc.gate_pass_type == 'returnable' and not doc.actual_return_date">
+                                <strong>IMPORTANT NOTICE:</strong> This is a RETURNABLE gate pass.
+                                All items must be returned by <span t-if="doc.expected_return_date" t-field="doc.expected_return_date" t-options='{"widget": "date"}'/>.
+                                Security personnel must verify all items upon return.
+                            </div>
+
+                            <!-- Footer -->
+                            <div style="margin-top: 30px; padding-top: 10px; border-top: 1px solid #ddd; text-align: center; font-size: 9pt; color: #7f8c8d;">
+                                <p>This is a computer-generated gate pass. Page <span class="page"/> of <span class="topage"/></p>
+                                <p>Generated on: <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M:%S')"/></p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

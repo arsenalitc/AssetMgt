@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Base Hospital Asset Management Category -->
+        <record id="module_category_hospital_asset_management" model="ir.module.category">
+            <field name="name">Hospital Asset Management</field>
+            <field name="description">Manage hospital equipment, tools, buildings, and IT assets</field>
+            <field name="sequence">50</field>
+        </record>
+
+        <!-- Hospital Asset User Groups -->
+        <record id="group_bme_basic_user" model="res.groups">
+            <field name="name">BME Basic User</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="comment">End users, nurses - can create work orders and view equipment</field>
+        </record>
+
+        <record id="group_bme_equipment_engineer" model="res.groups">
+            <field name="name">BME Equipment Engineer</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_bme_basic_user'))]"/>
+            <field name="comment">Equipment technicians - can perform maintenance on equipment</field>
+        </record>
+
+        <record id="group_bme_equipment_manager" model="res.groups">
+            <field name="name">BME Equipment Manager</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_bme_equipment_engineer'))]"/>
+            <field name="comment">Equipment managers - full control over equipment maintenance</field>
+        </record>
+
+        <record id="group_bme_tool_engineer" model="res.groups">
+            <field name="name">BME Tool Engineer</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_bme_basic_user'))]"/>
+            <field name="comment">Tool technicians - can perform maintenance on tools</field>
+        </record>
+
+        <record id="group_bme_tool_manager" model="res.groups">
+            <field name="name">BME Tool Manager</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_bme_tool_engineer'))]"/>
+            <field name="comment">Tool managers - full control over tool maintenance</field>
+        </record>
+
+        <record id="group_bme_imd_engineer" model="res.groups">
+            <field name="name">BME IMD/Calibration Engineer</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_bme_basic_user'))]"/>
+            <field name="comment">IMTE/Calibration technicians - can perform calibration activities</field>
+        </record>
+
+        <record id="group_bme_imd_manager" model="res.groups">
+            <field name="name">BME IMD/Calibration Manager</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_bme_imd_engineer'))]"/>
+            <field name="comment">IMTE/Calibration managers - full control over calibration activities</field>
+        </record>
+
+        <record id="group_bme_building_engineer" model="res.groups">
+            <field name="name">BME Building Engineer</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_bme_basic_user'))]"/>
+            <field name="comment">Building technicians - can perform maintenance on building infrastructure</field>
+        </record>
+
+        <record id="group_bme_building_manager" model="res.groups">
+            <field name="name">BME Building Manager</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_bme_building_engineer'))]"/>
+            <field name="comment">Building managers - full control over building maintenance</field>
+        </record>
+
+        <record id="group_bme_it_technician" model="res.groups">
+            <field name="name">BME IT Technician</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_bme_basic_user'))]"/>
+            <field name="comment">IT technicians - can perform maintenance on IT assets</field>
+        </record>
+
+        <record id="group_bme_it_manager" model="res.groups">
+            <field name="name">BME IT Manager</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_bme_it_technician'))]"/>
+            <field name="comment">IT managers - full control over IT asset maintenance</field>
+        </record>
+
+        <!-- Special Groups -->
+        <record id="group_contract_manager" model="res.groups">
+            <field name="name">Contract Manager</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_bme_basic_user'))]"/>
+            <field name="comment">AMC/CMC contract managers - manage service contracts</field>
+        </record>
+
+        <record id="group_condemnation_committee" model="res.groups">
+            <field name="name">Condemnation Committee</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="comment">Approve equipment condemnation and disposal</field>
+        </record>
+
+        <record id="group_gate_pass_security" model="res.groups">
+            <field name="name">Gate Pass Security</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="comment">Security personnel - manage gate pass check-in/out</field>
+        </record>
+
+        <record id="group_quality_manager" model="res.groups">
+            <field name="name">Quality Manager</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="comment">Quality managers - incident management and reporting</field>
+        </record>
+
+        <record id="group_department_hod" model="res.groups">
+            <field name="name">Department HOD</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="comment">Head of Department - can view and approve department requests</field>
+        </record>
+
+        <record id="group_bme_admin" model="res.groups">
+            <field name="name">BME Administrator</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_bme_equipment_manager')),
+                                              (4, ref('group_bme_tool_manager')),
+                                              (4, ref('group_bme_imd_manager')),
+                                              (4, ref('group_bme_building_manager')),
+                                              (4, ref('group_bme_it_manager')),
+                                              (4, ref('group_contract_manager')),
+                                              (4, ref('group_condemnation_committee')),
+                                              (4, ref('group_quality_manager'))]"/>
+            <field name="comment">Full access to all hospital asset management features</field>
+        </record>
+
+        <!-- Record Visibility Groups -->
+        <record id="group_see_own_records" model="res.groups">
+            <field name="name">See Own Records</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="comment">Users can only see their own records</field>
+        </record>
+
+        <record id="group_see_all_records" model="res.groups">
+            <field name="name">See All Records</field>
+            <field name="category_id" ref="module_category_hospital_asset_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_see_own_records'))]"/>
+            <field name="comment">Users can see all records in the system</field>
+        </record>
+
+    </data>
+</odoo>

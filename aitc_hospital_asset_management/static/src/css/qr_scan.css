@@ -1,0 +1,524 @@
+/* QR Scanner Widget Styles */
+
+/* Scanner Container */
+.o_field_qr_scanner {
+    position: relative;
+    width: 100%;
+}
+
+.o_qr_scanner_container {
+    position: relative;
+    background-color: #f8f9fa;
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 10px;
+}
+
+.o_qr_scanner_container.active {
+    border-color: #007bff;
+    border-style: solid;
+    background-color: #e7f3ff;
+}
+
+/* Scanner Controls */
+.o_qr_scanner_controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.o_qr_scanner_btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.o_qr_scanner_btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.o_qr_scanner_btn:active {
+    transform: translateY(0);
+}
+
+.o_qr_scanner_btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.o_qr_scanner_btn.primary {
+    background-color: #007bff;
+    color: white;
+}
+
+.o_qr_scanner_btn.primary:hover {
+    background-color: #0056b3;
+}
+
+.o_qr_scanner_btn.secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.o_qr_scanner_btn.secondary:hover {
+    background-color: #545b62;
+}
+
+.o_qr_scanner_btn.danger {
+    background-color: #dc3545;
+    color: white;
+}
+
+.o_qr_scanner_btn.danger:hover {
+    background-color: #c82333;
+}
+
+.o_qr_scanner_btn.success {
+    background-color: #28a745;
+    color: white;
+}
+
+.o_qr_scanner_btn.success:hover {
+    background-color: #218838;
+}
+
+/* Camera Preview Container */
+.o_qr_camera_preview {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    background-color: #000;
+    border-radius: 8px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+}
+
+.o_qr_camera_preview video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.o_qr_camera_preview canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Scanning Overlay */
+.o_qr_scanning_overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* Scanning Frame */
+.o_qr_scanning_frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 250px;
+    height: 250px;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 12px;
+}
+
+.o_qr_scanning_frame::before,
+.o_qr_scanning_frame::after {
+    content: '';
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border: 3px solid #00ff00;
+}
+
+.o_qr_scanning_frame::before {
+    top: -3px;
+    left: -3px;
+    border-right: none;
+    border-bottom: none;
+    border-top-left-radius: 12px;
+}
+
+.o_qr_scanning_frame::after {
+    top: -3px;
+    right: -3px;
+    border-left: none;
+    border-bottom: none;
+    border-top-right-radius: 12px;
+}
+
+.o_qr_scanning_frame .corner-bottom-left {
+    position: absolute;
+    bottom: -3px;
+    left: -3px;
+    width: 30px;
+    height: 30px;
+    border: 3px solid #00ff00;
+    border-right: none;
+    border-top: none;
+    border-bottom-left-radius: 12px;
+}
+
+.o_qr_scanning_frame .corner-bottom-right {
+    position: absolute;
+    bottom: -3px;
+    right: -3px;
+    width: 30px;
+    height: 30px;
+    border: 3px solid #00ff00;
+    border-left: none;
+    border-top: none;
+    border-bottom-right-radius: 12px;
+}
+
+/* Scanning Line Animation */
+.o_qr_scanning_line {
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #00ff00, transparent);
+    animation: scan 2s ease-in-out infinite;
+    box-shadow: 0 0 10px #00ff00;
+}
+
+@keyframes scan {
+    0%, 100% {
+        top: 0;
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    90% {
+        opacity: 1;
+    }
+    100% {
+        top: 100%;
+    }
+}
+
+/* Scanning Indicator Animation */
+.o_qr_scanning_indicator {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background-color: rgba(255, 0, 0, 0.8);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+.o_qr_scanning_indicator::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background-color: white;
+    border-radius: 50%;
+    animation: blink 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+@keyframes blink {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.3;
+    }
+}
+
+/* Success Indicator */
+.o_qr_success_indicator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(40, 167, 69, 0.9);
+    color: white;
+    padding: 20px 30px;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: fadeInScale 0.3s ease-out;
+    z-index: 10;
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+.o_qr_success_indicator i {
+    font-size: 24px;
+}
+
+/* Error/Info Messages */
+.o_qr_scanner_message {
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-top: 10px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.o_qr_scanner_message.info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+}
+
+.o_qr_scanner_message.warning {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+.o_qr_scanner_message.error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.o_qr_scanner_message.success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.o_qr_scanner_message i {
+    font-size: 18px;
+}
+
+/* Camera Permission Request */
+.o_qr_permission_request {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.o_qr_permission_request i {
+    font-size: 48px;
+    color: #6c757d;
+    margin-bottom: 20px;
+}
+
+.o_qr_permission_request h4 {
+    font-size: 18px;
+    color: #495057;
+    margin-bottom: 10px;
+}
+
+.o_qr_permission_request p {
+    font-size: 14px;
+    color: #6c757d;
+    margin-bottom: 20px;
+}
+
+/* Loading Spinner */
+.o_qr_loading {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.o_qr_loading_spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #007bff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.o_qr_loading_text {
+    font-size: 14px;
+    color: #6c757d;
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+    .o_qr_scanner_container {
+        padding: 10px;
+    }
+
+    .o_qr_camera_preview {
+        max-width: 100%;
+    }
+
+    .o_qr_scanning_frame {
+        width: 200px;
+        height: 200px;
+    }
+
+    .o_qr_scanner_controls {
+        flex-direction: column;
+    }
+
+    .o_qr_scanner_btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .o_qr_success_indicator {
+        padding: 15px 20px;
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .o_qr_scanning_frame {
+        width: 150px;
+        height: 150px;
+    }
+
+    .o_qr_scanning_frame::before,
+    .o_qr_scanning_frame::after,
+    .o_qr_scanning_frame .corner-bottom-left,
+    .o_qr_scanning_frame .corner-bottom-right {
+        width: 20px;
+        height: 20px;
+    }
+
+    .o_qr_permission_request {
+        padding: 30px 15px;
+    }
+
+    .o_qr_permission_request i {
+        font-size: 36px;
+    }
+
+    .o_qr_permission_request h4 {
+        font-size: 16px;
+    }
+}
+
+/* Landscape Mobile Orientation */
+@media (max-width: 768px) and (orientation: landscape) {
+    .o_qr_camera_preview {
+        max-height: 300px;
+    }
+
+    .o_qr_scanning_frame {
+        width: 150px;
+        height: 150px;
+    }
+}
+
+/* High DPI Displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .o_qr_scanning_indicator,
+    .o_qr_success_indicator {
+        backface-visibility: hidden;
+        -webkit-font-smoothing: antialiased;
+    }
+}
+
+/* Dark Mode Support (if needed) */
+@media (prefers-color-scheme: dark) {
+    .o_qr_scanner_container {
+        background-color: #2d3748;
+        border-color: #4a5568;
+    }
+
+    .o_qr_scanner_container.active {
+        background-color: #2c5282;
+        border-color: #3182ce;
+    }
+
+    .o_qr_scanner_message.info {
+        background-color: #2c5282;
+        color: #90cdf4;
+        border-color: #3182ce;
+    }
+
+    .o_qr_scanner_message.warning {
+        background-color: #744210;
+        color: #fbd38d;
+        border-color: #975a16;
+    }
+
+    .o_qr_scanner_message.error {
+        background-color: #742a2a;
+        color: #fc8181;
+        border-color: #9b2c2c;
+    }
+
+    .o_qr_scanner_message.success {
+        background-color: #22543d;
+        color: #9ae6b4;
+        border-color: #2f855a;
+    }
+}
+
+/* Accessibility */
+.o_qr_scanner_btn:focus,
+.o_qr_scanner_container:focus-within {
+    outline: 2px solid #007bff;
+    outline-offset: 2px;
+}
+
+.o_qr_scanner_btn:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* Print Styles */
+@media print {
+    .o_qr_scanner_container,
+    .o_qr_camera_preview,
+    .o_qr_scanner_controls {
+        display: none;
+    }
+}

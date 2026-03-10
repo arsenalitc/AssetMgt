@@ -1,0 +1,946 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Hospital Branch Views -->
+    <record id="view_hospital_branch_tree" model="ir.ui.view">
+        <field name="name">hospital.branch.tree</field>
+        <field name="model">hospital.branch</field>
+        <field name="arch" type="xml">
+            <tree string="Hospital Branches">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_branch_form" model="ir.ui.view">
+        <field name="name">hospital.branch.form</field>
+        <field name="model">hospital.branch</field>
+        <field name="arch" type="xml">
+            <form string="Hospital Branch">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options="{'terminology': 'archive'}"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hospital_branch_search" model="ir.ui.view">
+        <field name="name">hospital.branch.search</field>
+        <field name="model">hospital.branch</field>
+        <field name="arch" type="xml">
+            <search string="Hospital Branches">
+                <field name="code"/>
+                <field name="name"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Company" name="company" context="{'group_by':'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hospital_branch" model="ir.actions.act_window">
+        <field name="name">Hospital Branches</field>
+        <field name="res_model">hospital.branch</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Hospital Branch
+            </p>
+            <p>
+                Define hospital branches for your organization.
+            </p>
+        </field>
+    </record>
+
+    <!-- Hospital Block Views -->
+    <record id="view_hospital_block_tree" model="ir.ui.view">
+        <field name="name">hospital.block.tree</field>
+        <field name="model">hospital.block</field>
+        <field name="arch" type="xml">
+            <tree string="Hospital Blocks">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="branch_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_block_form" model="ir.ui.view">
+        <field name="name">hospital.block.form</field>
+        <field name="model">hospital.block</field>
+        <field name="arch" type="xml">
+            <form string="Hospital Block">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options="{'terminology': 'archive'}"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="branch_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hospital_block_search" model="ir.ui.view">
+        <field name="name">hospital.block.search</field>
+        <field name="model">hospital.block</field>
+        <field name="arch" type="xml">
+            <search string="Hospital Blocks">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="branch_id"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Branch" name="branch" context="{'group_by':'branch_id'}"/>
+                    <filter string="Company" name="company" context="{'group_by':'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hospital_block" model="ir.actions.act_window">
+        <field name="name">Hospital Blocks</field>
+        <field name="res_model">hospital.block</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Hospital Block
+            </p>
+            <p>
+                Define hospital blocks/buildings within branches.
+            </p>
+        </field>
+    </record>
+
+    <!-- Hospital Floor Views -->
+    <record id="view_hospital_floor_tree" model="ir.ui.view">
+        <field name="name">hospital.floor.tree</field>
+        <field name="model">hospital.floor</field>
+        <field name="arch" type="xml">
+            <tree string="Hospital Floors">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="block_id"/>
+                <field name="branch_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_floor_form" model="ir.ui.view">
+        <field name="name">hospital.floor.form</field>
+        <field name="model">hospital.floor</field>
+        <field name="arch" type="xml">
+            <form string="Hospital Floor">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options="{'terminology': 'archive'}"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="branch_id"/>
+                            <field name="block_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hospital_floor_search" model="ir.ui.view">
+        <field name="name">hospital.floor.search</field>
+        <field name="model">hospital.floor</field>
+        <field name="arch" type="xml">
+            <search string="Hospital Floors">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="block_id"/>
+                <field name="branch_id"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Block" name="block" context="{'group_by':'block_id'}"/>
+                    <filter string="Branch" name="branch" context="{'group_by':'branch_id'}"/>
+                    <filter string="Company" name="company" context="{'group_by':'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hospital_floor" model="ir.actions.act_window">
+        <field name="name">Hospital Floors</field>
+        <field name="res_model">hospital.floor</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Hospital Floor
+            </p>
+            <p>
+                Define floors within hospital blocks.
+            </p>
+        </field>
+    </record>
+
+    <!-- Hospital Department Views -->
+    <record id="view_hospital_department_tree" model="ir.ui.view">
+        <field name="name">hospital.department.tree</field>
+        <field name="model">hospital.department</field>
+        <field name="arch" type="xml">
+            <tree string="Hospital Departments">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="branch_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_department_form" model="ir.ui.view">
+        <field name="name">hospital.department.form</field>
+        <field name="model">hospital.department</field>
+        <field name="arch" type="xml">
+            <form string="Hospital Department">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options="{'terminology': 'archive'}"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="branch_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hospital_department_search" model="ir.ui.view">
+        <field name="name">hospital.department.search</field>
+        <field name="model">hospital.department</field>
+        <field name="arch" type="xml">
+            <search string="Hospital Departments">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="branch_id"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Branch" name="branch" context="{'group_by':'branch_id'}"/>
+                    <filter string="Company" name="company" context="{'group_by':'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hospital_department" model="ir.actions.act_window">
+        <field name="name">Hospital Departments</field>
+        <field name="res_model">hospital.department</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Hospital Department
+            </p>
+            <p>
+                Define hospital departments for asset assignment.
+            </p>
+        </field>
+    </record>
+
+    <!-- Hospital Ward Views -->
+    <record id="view_hospital_ward_tree" model="ir.ui.view">
+        <field name="name">hospital.ward.tree</field>
+        <field name="model">hospital.ward</field>
+        <field name="arch" type="xml">
+            <tree string="Hospital Wards">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="floor_id"/>
+                <field name="branch_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_ward_form" model="ir.ui.view">
+        <field name="name">hospital.ward.form</field>
+        <field name="model">hospital.ward</field>
+        <field name="arch" type="xml">
+            <form string="Hospital Ward">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options="{'terminology': 'archive'}"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="department_id"/>
+                        </group>
+                        <group>
+                            <field name="branch_id"/>
+                            <field name="floor_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hospital_ward_search" model="ir.ui.view">
+        <field name="name">hospital.ward.search</field>
+        <field name="model">hospital.ward</field>
+        <field name="arch" type="xml">
+            <search string="Hospital Wards">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="floor_id"/>
+                <field name="branch_id"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Department" name="department" context="{'group_by':'department_id'}"/>
+                    <filter string="Floor" name="floor" context="{'group_by':'floor_id'}"/>
+                    <filter string="Branch" name="branch" context="{'group_by':'branch_id'}"/>
+                    <filter string="Company" name="company" context="{'group_by':'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hospital_ward" model="ir.actions.act_window">
+        <field name="name">Hospital Wards</field>
+        <field name="res_model">hospital.ward</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Hospital Ward
+            </p>
+            <p>
+                Define hospital wards for equipment placement.
+            </p>
+        </field>
+    </record>
+
+    <!-- Main Plant Views -->
+    <record id="view_main_plant_tree" model="ir.ui.view">
+        <field name="name">main.plant.tree</field>
+        <field name="model">main.plant</field>
+        <field name="arch" type="xml">
+            <tree string="Plants">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_main_plant_form" model="ir.ui.view">
+        <field name="name">main.plant.form</field>
+        <field name="model">main.plant</field>
+        <field name="arch" type="xml">
+            <form string="Plant">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options="{'terminology': 'archive'}"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_main_plant_search" model="ir.ui.view">
+        <field name="name">main.plant.search</field>
+        <field name="model">main.plant</field>
+        <field name="arch" type="xml">
+            <search string="Plants">
+                <field name="code"/>
+                <field name="name"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Company" name="company" context="{'group_by':'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_main_plant" model="ir.actions.act_window">
+        <field name="name">Plants</field>
+        <field name="res_model">main.plant</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Plant
+            </p>
+        </field>
+    </record>
+
+    <!-- Main Division Views -->
+    <record id="view_main_division_tree" model="ir.ui.view">
+        <field name="name">main.division.tree</field>
+        <field name="model">main.division</field>
+        <field name="arch" type="xml">
+            <tree string="Divisions">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="plant_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_main_division_form" model="ir.ui.view">
+        <field name="name">main.division.form</field>
+        <field name="model">main.division</field>
+        <field name="arch" type="xml">
+            <form string="Division">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options="{'terminology': 'archive'}"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="plant_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_main_division_search" model="ir.ui.view">
+        <field name="name">main.division.search</field>
+        <field name="model">main.division</field>
+        <field name="arch" type="xml">
+            <search string="Divisions">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="plant_id"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Plant" name="plant" context="{'group_by':'plant_id'}"/>
+                    <filter string="Company" name="company" context="{'group_by':'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_main_division" model="ir.actions.act_window">
+        <field name="name">Divisions</field>
+        <field name="res_model">main.division</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Division
+            </p>
+        </field>
+    </record>
+
+    <!-- Main Cell Views -->
+    <record id="view_main_cell_tree" model="ir.ui.view">
+        <field name="name">main.cell.tree</field>
+        <field name="model">main.cell</field>
+        <field name="arch" type="xml">
+            <tree string="Cells">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="division_id"/>
+                <field name="plant_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_main_cell_form" model="ir.ui.view">
+        <field name="name">main.cell.form</field>
+        <field name="model">main.cell</field>
+        <field name="arch" type="xml">
+            <form string="Cell">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options="{'terminology': 'archive'}"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="plant_id"/>
+                            <field name="division_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_main_cell_search" model="ir.ui.view">
+        <field name="name">main.cell.search</field>
+        <field name="model">main.cell</field>
+        <field name="arch" type="xml">
+            <search string="Cells">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="division_id"/>
+                <field name="plant_id"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Division" name="division" context="{'group_by':'division_id'}"/>
+                    <filter string="Plant" name="plant" context="{'group_by':'plant_id'}"/>
+                    <filter string="Company" name="company" context="{'group_by':'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_main_cell" model="ir.actions.act_window">
+        <field name="name">Cells</field>
+        <field name="res_model">main.cell</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Cell
+            </p>
+        </field>
+    </record>
+
+    <!-- Main Location Views -->
+    <record id="view_main_location_tree" model="ir.ui.view">
+        <field name="name">main.location.tree</field>
+        <field name="model">main.location</field>
+        <field name="arch" type="xml">
+            <tree string="Locations">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="cell_id"/>
+                <field name="division_id"/>
+                <field name="plant_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_main_location_form" model="ir.ui.view">
+        <field name="name">main.location.form</field>
+        <field name="model">main.location</field>
+        <field name="arch" type="xml">
+            <form string="Location">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options="{'terminology': 'archive'}"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="plant_id"/>
+                            <field name="division_id"/>
+                            <field name="cell_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_main_location_search" model="ir.ui.view">
+        <field name="name">main.location.search</field>
+        <field name="model">main.location</field>
+        <field name="arch" type="xml">
+            <search string="Locations">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="cell_id"/>
+                <field name="division_id"/>
+                <field name="plant_id"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Cell" name="cell" context="{'group_by':'cell_id'}"/>
+                    <filter string="Division" name="division" context="{'group_by':'division_id'}"/>
+                    <filter string="Plant" name="plant" context="{'group_by':'plant_id'}"/>
+                    <filter string="Company" name="company" context="{'group_by':'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_main_location" model="ir.actions.act_window">
+        <field name="name">Locations</field>
+        <field name="res_model">main.location</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Location
+            </p>
+        </field>
+    </record>
+
+    <!-- Main Shift Views -->
+    <record id="view_main_shift_tree" model="ir.ui.view">
+        <field name="name">main.shift.tree</field>
+        <field name="model">main.shift</field>
+        <field name="arch" type="xml">
+            <tree string="Shifts">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_main_shift_form" model="ir.ui.view">
+        <field name="name">main.shift.form</field>
+        <field name="model">main.shift</field>
+        <field name="arch" type="xml">
+            <form string="Shift">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options="{'terminology': 'archive'}"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_main_shift_search" model="ir.ui.view">
+        <field name="name">main.shift.search</field>
+        <field name="model">main.shift</field>
+        <field name="arch" type="xml">
+            <search string="Shifts">
+                <field name="code"/>
+                <field name="name"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Company" name="company" context="{'group_by':'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_main_shift" model="ir.actions.act_window">
+        <field name="name">Shifts</field>
+        <field name="res_model">main.shift</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Shift
+            </p>
+        </field>
+    </record>
+
+    <!-- Main Group Views -->
+    <record id="view_main_group_tree" model="ir.ui.view">
+        <field name="name">main.group.tree</field>
+        <field name="model">main.group</field>
+        <field name="arch" type="xml">
+            <tree string="Groups">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_main_group_form" model="ir.ui.view">
+        <field name="name">main.group.form</field>
+        <field name="model">main.group</field>
+        <field name="arch" type="xml">
+            <form string="Group">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options="{'terminology': 'archive'}"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_main_group_search" model="ir.ui.view">
+        <field name="name">main.group.search</field>
+        <field name="model">main.group</field>
+        <field name="arch" type="xml">
+            <search string="Groups">
+                <field name="code"/>
+                <field name="name"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Company" name="company" context="{'group_by':'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_main_group" model="ir.actions.act_window">
+        <field name="name">Groups</field>
+        <field name="res_model">main.group</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Group
+            </p>
+        </field>
+    </record>
+
+    <!-- Main Type Views -->
+    <record id="view_main_type_tree" model="ir.ui.view">
+        <field name="name">main.type.tree</field>
+        <field name="model">main.type</field>
+        <field name="arch" type="xml">
+            <tree string="Types">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_main_type_form" model="ir.ui.view">
+        <field name="name">main.type.form</field>
+        <field name="model">main.type</field>
+        <field name="arch" type="xml">
+            <form string="Type">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options="{'terminology': 'archive'}"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_main_type_search" model="ir.ui.view">
+        <field name="name">main.type.search</field>
+        <field name="model">main.type</field>
+        <field name="arch" type="xml">
+            <search string="Types">
+                <field name="code"/>
+                <field name="name"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Company" name="company" context="{'group_by':'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_main_type" model="ir.actions.act_window">
+        <field name="name">Types</field>
+        <field name="res_model">main.type</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Type
+            </p>
+        </field>
+    </record>
+
+    <!-- Main Type Data Views -->
+    <record id="view_main_type_data_tree" model="ir.ui.view">
+        <field name="name">main.type.data.tree</field>
+        <field name="model">main.type.data</field>
+        <field name="arch" type="xml">
+            <tree string="Type Data">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="type_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_main_type_data_form" model="ir.ui.view">
+        <field name="name">main.type.data.form</field>
+        <field name="model">main.type.data</field>
+        <field name="arch" type="xml">
+            <form string="Type Data">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options="{'terminology': 'archive'}"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="type_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_main_type_data_search" model="ir.ui.view">
+        <field name="name">main.type.data.search</field>
+        <field name="model">main.type.data</field>
+        <field name="arch" type="xml">
+            <search string="Type Data">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="type_id"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Type" name="type" context="{'group_by':'type_id'}"/>
+                    <filter string="Company" name="company" context="{'group_by':'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_main_type_data" model="ir.actions.act_window">
+        <field name="name">Type Data</field>
+        <field name="res_model">main.type.data</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Type Data
+            </p>
+        </field>
+    </record>
+
+</odoo>

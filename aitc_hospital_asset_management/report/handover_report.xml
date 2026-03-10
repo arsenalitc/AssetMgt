@@ -1,0 +1,500 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Asset Handover Report Action -->
+    <record id="action_report_handover" model="ir.actions.report">
+        <field name="name">Handover Report</field>
+        <field name="model">asset.handover</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">aitc_hospital_asset_management.report_handover_template</field>
+        <field name="report_file">aitc_hospital_asset_management.report_handover_template</field>
+        <field name="binding_model_id" ref="model_asset_handover"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+
+    <!-- Asset Handover Report Template -->
+    <template id="report_handover_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <!-- Custom CSS for professional print output -->
+                        <style>
+                            .handover-report {
+                                font-family: 'Helvetica', 'Arial', sans-serif;
+                                font-size: 11pt;
+                            }
+                            .report-header {
+                                text-align: center;
+                                border-bottom: 3px solid #16a085;
+                                padding-bottom: 15px;
+                                margin-bottom: 20px;
+                            }
+                            .report-title {
+                                font-size: 20pt;
+                                font-weight: bold;
+                                color: #16a085;
+                                margin-bottom: 5px;
+                            }
+                            .report-subtitle {
+                                font-size: 12pt;
+                                color: #7f8c8d;
+                            }
+                            .info-section {
+                                margin-bottom: 20px;
+                            }
+                            .section-title {
+                                font-size: 13pt;
+                                font-weight: bold;
+                                color: #16a085;
+                                background-color: #e8f8f5;
+                                padding: 8px 12px;
+                                margin-bottom: 10px;
+                                border-left: 4px solid #16a085;
+                            }
+                            .info-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-bottom: 15px;
+                            }
+                            .info-table td {
+                                padding: 6px 10px;
+                                border: 1px solid #ddd;
+                            }
+                            .info-label {
+                                font-weight: bold;
+                                width: 35%;
+                                background-color: #f8f9fa;
+                                color: #2c3e50;
+                            }
+                            .info-value {
+                                width: 65%;
+                            }
+                            .component-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-top: 10px;
+                            }
+                            .component-table th {
+                                background-color: #16a085;
+                                color: white;
+                                padding: 8px;
+                                text-align: left;
+                                font-weight: bold;
+                            }
+                            .component-table td {
+                                padding: 6px 8px;
+                                border: 1px solid #ddd;
+                            }
+                            .component-table tr:nth-child(even) {
+                                background-color: #f8f9fa;
+                            }
+                            .photo-placeholder {
+                                width: 200px;
+                                height: 200px;
+                                border: 2px dashed #bdc3c7;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                color: #95a5a6;
+                                font-size: 14pt;
+                                margin: 10px auto;
+                                background-color: #ecf0f1;
+                            }
+                            .signature-section {
+                                margin-top: 40px;
+                                page-break-inside: avoid;
+                            }
+                            .signature-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                            }
+                            .signature-cell {
+                                width: 33%;
+                                padding: 15px;
+                                text-align: center;
+                                border: 1px solid #ddd;
+                                vertical-align: bottom;
+                            }
+                            .signature-line {
+                                border-top: 2px solid #16a085;
+                                margin-top: 50px;
+                                padding-top: 8px;
+                                font-weight: bold;
+                            }
+                            .signature-info {
+                                font-size: 9pt;
+                                color: #7f8c8d;
+                                margin-top: 5px;
+                            }
+                            .text-muted {
+                                color: #7f8c8d;
+                            }
+                            .status-badge {
+                                display: inline-block;
+                                padding: 4px 12px;
+                                border-radius: 4px;
+                                font-weight: bold;
+                                font-size: 10pt;
+                            }
+                            .status-completed {
+                                background-color: #27ae60;
+                                color: white;
+                            }
+                            .status-pending {
+                                background-color: #f39c12;
+                                color: white;
+                            }
+                            .status-draft {
+                                background-color: #95a5a6;
+                                color: white;
+                            }
+                        </style>
+
+                        <div class="handover-report">
+                            <!-- Report Header -->
+                            <div class="report-header">
+                                <div class="report-title">ASSET HANDOVER FORM</div>
+                                <div class="report-subtitle">Hospital Biomedical Engineering Department</div>
+                            </div>
+
+                            <!-- Basic Information -->
+                            <div class="info-section">
+                                <div class="section-title">Handover Information</div>
+                                <table class="info-table">
+                                    <tr>
+                                        <td class="info-label">Handover Reference:</td>
+                                        <td class="info-value"><strong><span t-field="doc.name"/></strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-label">Handover Date:</td>
+                                        <td class="info-value">
+                                            <span t-field="doc.handover_date" t-options='{"widget": "date"}'/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-label">Status:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.state == 'completed'" class="status-badge status-completed">COMPLETED</span>
+                                            <span t-elif="doc.state == 'draft'" class="status-badge status-draft">DRAFT</span>
+                                            <span t-else="" class="status-badge status-pending"><span t-field="doc.state"/></span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.installation_request_id">
+                                        <td class="info-label">Installation Work Order:</td>
+                                        <td class="info-value"><span t-field="doc.installation_request_id.name"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Equipment Details with Photo -->
+                            <div class="info-section">
+                                <div class="section-title">Equipment Details</div>
+                                <table style="width: 100%;">
+                                    <tr>
+                                        <td style="width: 70%; vertical-align: top;">
+                                            <table class="info-table">
+                                                <tr>
+                                                    <td class="info-label">Equipment Name:</td>
+                                                    <td class="info-value">
+                                                        <strong><span t-field="doc.asset_name"/></strong>
+                                                    </td>
+                                                </tr>
+                                                <tr t-if="doc.equipment_id.asset_code">
+                                                    <td class="info-label">Asset Code:</td>
+                                                    <td class="info-value">
+                                                        <span t-field="doc.equipment_id.asset_code"/>
+                                                    </td>
+                                                </tr>
+                                                <tr t-if="doc.asset_classification">
+                                                    <td class="info-label">Classification:</td>
+                                                    <td class="info-value">
+                                                        <span t-field="doc.asset_classification"/>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Make:</td>
+                                                    <td class="info-value">
+                                                        <span t-if="doc.make" t-field="doc.make"/>
+                                                        <span t-else="">-</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Model:</td>
+                                                    <td class="info-value">
+                                                        <span t-if="doc.model" t-field="doc.model"/>
+                                                        <span t-else="">-</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Serial Number:</td>
+                                                    <td class="info-value">
+                                                        <span t-if="doc.serial_no" t-field="doc.serial_no"/>
+                                                        <span t-else="">-</span>
+                                                    </td>
+                                                </tr>
+                                                <tr t-if="doc.vendor_id">
+                                                    <td class="info-label">Vendor:</td>
+                                                    <td class="info-value">
+                                                        <span t-field="doc.vendor_id.name"/>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                        <td style="width: 30%; vertical-align: top; text-align: center;">
+                                            <div class="photo-placeholder">
+                                                Equipment Photo
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Financial Details -->
+                            <div class="info-section">
+                                <div class="section-title">Financial Details</div>
+                                <table class="info-table">
+                                    <tr t-if="doc.mrp">
+                                        <td class="info-label">MRP:</td>
+                                        <td class="info-value">
+                                            <span t-field="doc.mrp" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.purchase_cost">
+                                        <td class="info-label">Purchase Cost:</td>
+                                        <td class="info-value">
+                                            <span t-field="doc.purchase_cost" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Installation Location -->
+                            <div class="info-section">
+                                <div class="section-title">Installation Location</div>
+                                <table class="info-table">
+                                    <tr t-if="doc.branch_id">
+                                        <td class="info-label">Branch:</td>
+                                        <td class="info-value"><span t-field="doc.branch_id.name"/></td>
+                                    </tr>
+                                    <tr t-if="doc.block_id">
+                                        <td class="info-label">Block:</td>
+                                        <td class="info-value"><span t-field="doc.block_id.name"/></td>
+                                    </tr>
+                                    <tr t-if="doc.floor_id">
+                                        <td class="info-label">Floor:</td>
+                                        <td class="info-value"><span t-field="doc.floor_id.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-label">Department:</td>
+                                        <td class="info-value"><span t-field="doc.department_id.name"/></td>
+                                    </tr>
+                                    <tr t-if="doc.location_id">
+                                        <td class="info-label">Specific Location:</td>
+                                        <td class="info-value"><span t-field="doc.location_id.name"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Accessories -->
+                            <div class="info-section" t-if="doc.accessory_ids">
+                                <div class="section-title">Accessories (<span t-esc="doc.accessory_count"/> items)</div>
+                                <table class="component-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 10%;">Sr. No.</th>
+                                            <th style="width: 40%;">Accessory Name</th>
+                                            <th style="width: 15%;">Quantity</th>
+                                            <th style="width: 20%;">Serial Number</th>
+                                            <th style="width: 15%;">Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="doc.accessory_ids" t-as="accessory">
+                                            <td style="text-align: center;"><t t-esc="accessory_index + 1"/></td>
+                                            <td><span t-field="accessory.name"/></td>
+                                            <td style="text-align: center;"><span t-field="accessory.quantity"/></td>
+                                            <td>
+                                                <span t-if="accessory.serial_no" t-field="accessory.serial_no"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="accessory.remarks" t-field="accessory.remarks"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Probes -->
+                            <div class="info-section" t-if="doc.probe_ids">
+                                <div class="section-title">Probes (<span t-esc="doc.probe_count"/> items)</div>
+                                <table class="component-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 10%;">Sr. No.</th>
+                                            <th style="width: 40%;">Probe Name</th>
+                                            <th style="width: 15%;">Quantity</th>
+                                            <th style="width: 20%;">Serial Number</th>
+                                            <th style="width: 15%;">Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="doc.probe_ids" t-as="probe">
+                                            <td style="text-align: center;"><t t-esc="probe_index + 1"/></td>
+                                            <td><span t-field="probe.name"/></td>
+                                            <td style="text-align: center;"><span t-field="probe.quantity"/></td>
+                                            <td>
+                                                <span t-if="probe.serial_no" t-field="probe.serial_no"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="probe.remarks" t-field="probe.remarks"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Consumables -->
+                            <div class="info-section" t-if="doc.consumable_ids">
+                                <div class="section-title">Consumables (<span t-esc="doc.consumable_count"/> items)</div>
+                                <table class="component-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 10%;">Sr. No.</th>
+                                            <th style="width: 50%;">Consumable Name</th>
+                                            <th style="width: 15%;">Quantity</th>
+                                            <th style="width: 25%;">Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="doc.consumable_ids" t-as="consumable">
+                                            <td style="text-align: center;"><t t-esc="consumable_index + 1"/></td>
+                                            <td><span t-field="consumable.name"/></td>
+                                            <td style="text-align: center;"><span t-field="consumable.quantity"/></td>
+                                            <td>
+                                                <span t-if="consumable.remarks" t-field="consumable.remarks"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Warranty and Contract -->
+                            <div class="info-section">
+                                <div class="section-title">Warranty and Contract Information</div>
+                                <table class="info-table">
+                                    <tr t-if="doc.warranty_start_date or doc.warranty_end_date">
+                                        <td class="info-label">Warranty Period:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.warranty_start_date" t-field="doc.warranty_start_date" t-options='{"widget": "date"}'/>
+                                            <span t-if="doc.warranty_start_date and doc.warranty_end_date"> to </span>
+                                            <span t-if="doc.warranty_end_date" t-field="doc.warranty_end_date" t-options='{"widget": "date"}'/>
+                                            <span t-if="doc.warranty_duration"> (<span t-field="doc.warranty_duration"/> months)</span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.contract_type">
+                                        <td class="info-label">Contract Type:</td>
+                                        <td class="info-value"><span t-field="doc.contract_type"/></td>
+                                    </tr>
+                                    <tr t-if="doc.contract_start_date or doc.contract_end_date">
+                                        <td class="info-label">Contract Period:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.contract_start_date" t-field="doc.contract_start_date" t-options='{"widget": "date"}'/>
+                                            <span t-if="doc.contract_start_date and doc.contract_end_date"> to </span>
+                                            <span t-if="doc.contract_end_date" t-field="doc.contract_end_date" t-options='{"widget": "date"}'/>
+                                            <span t-if="doc.contract_duration"> (<span t-field="doc.contract_duration"/> months)</span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.pms_schedule">
+                                        <td class="info-label">PMS Schedule:</td>
+                                        <td class="info-value"><span t-field="doc.pms_schedule"/></td>
+                                    </tr>
+                                    <tr t-if="doc.calibration_schedule">
+                                        <td class="info-label">Calibration Schedule:</td>
+                                        <td class="info-value"><span t-field="doc.calibration_schedule"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Additional Notes -->
+                            <div class="info-section" t-if="doc.notes">
+                                <div class="section-title">Additional Notes</div>
+                                <div style="padding: 10px; border: 1px solid #ddd; background-color: #f8f9fa;">
+                                    <span t-field="doc.notes"/>
+                                </div>
+                            </div>
+
+                            <!-- Acknowledgement Signatures -->
+                            <div class="signature-section">
+                                <div class="section-title">Acknowledgement Signatures</div>
+                                <table class="signature-table">
+                                    <tr>
+                                        <td class="signature-cell">
+                                            <div class="signature-line">
+                                                BME Manager
+                                            </div>
+                                            <div class="signature-info">
+                                                <span t-if="doc.bme_manager_id">
+                                                    Name: <span t-field="doc.bme_manager_id.name"/><br/>
+                                                </span>
+                                                <span t-if="doc.bme_ack_date">
+                                                    Date: <span t-field="doc.bme_ack_date" t-options='{"widget": "date"}'/><br/>
+                                                </span>
+                                                <span t-if="doc.bme_remarks">
+                                                    Remarks: <span t-field="doc.bme_remarks"/>
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="signature-cell">
+                                            <div class="signature-line">
+                                                End User (Incharge)
+                                            </div>
+                                            <div class="signature-info">
+                                                <span t-if="doc.end_user_id">
+                                                    Name: <span t-field="doc.end_user_id.name"/><br/>
+                                                </span>
+                                                <span t-if="doc.end_user_ack_date">
+                                                    Date: <span t-field="doc.end_user_ack_date" t-options='{"widget": "date"}'/><br/>
+                                                </span>
+                                                <span t-if="doc.end_user_remarks">
+                                                    Remarks: <span t-field="doc.end_user_remarks"/>
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="signature-cell">
+                                            <div class="signature-line">
+                                                Department HOD
+                                            </div>
+                                            <div class="signature-info">
+                                                <span t-if="doc.hod_id">
+                                                    Name: <span t-field="doc.hod_id.name"/><br/>
+                                                </span>
+                                                <span t-if="doc.hod_ack_date">
+                                                    Date: <span t-field="doc.hod_ack_date" t-options='{"widget": "date"}'/><br/>
+                                                </span>
+                                                <span t-if="doc.hod_remarks">
+                                                    Remarks: <span t-field="doc.hod_remarks"/>
+                                                </span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Footer -->
+                            <div style="margin-top: 30px; padding-top: 10px; border-top: 1px solid #ddd; text-align: center; font-size: 9pt; color: #7f8c8d;">
+                                <p>This is a computer-generated handover form. Page <span class="page"/> of <span class="topage"/></p>
+                                <p>Generated on: <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M:%S')"/></p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

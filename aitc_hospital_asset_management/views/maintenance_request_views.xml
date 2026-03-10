@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Maintenance Request Form View -->
+    <record id="view_maintenance_request_form" model="ir.ui.view">
+        <field name="name">maintenance.request.form</field>
+        <field name="model">maintenance.request</field>
+        <field name="arch" type="xml">
+            <form string="Maintenance Request">
+                <header>
+                    <field name="stage_id" widget="statusbar" options="{'clickable': '1', 'fold_field': 'fold'}" domain="[('request_type', '=', request_type)]"/>
+                    <button name="action_next_stage" string="Next Stage" type="object" class="oe_highlight" invisible="stage_done"/>
+                    <button name="action_prev_stage" string="Prev Stage" type="object" invisible="stage_done"/>
+                    <button name="action_acknowledge" string="Acknowledge" type="object" class="oe_highlight" invisible="is_acknowledged or stage_done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_equipment_history" type="object" class="oe_stat_button" icon="fa-history">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Equipment</span>
+                                <span class="o_stat_text">History</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name" string="Request Title"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. X-Ray not working" required="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group name="request_info">
+                            <field name="request_type" widget="radio"/>
+                            <field name="request_date"/>
+                            <field name="equipment_id" required="1" options="{'no_create': True}"/>
+                            <field name="priority" widget="priority"/>
+                            <field name="is_pm" invisible="request_type != 'corrective'"/>
+                        </group>
+                        <group name="location_info">
+                            <field name="branch_id" readonly="1"/>
+                            <field name="department_id" readonly="1"/>
+                            <field name="ward_id" readonly="1"/>
+                            <field name="requested_by_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <field name="defect_description" placeholder="Describe the issue or maintenance requirement in detail..." colspan="2"/>
+                    </group>
+
+                    <notebook>
+                        <!-- Assignment Tab -->
+                        <page string="Assignment" name="assignment">
+                            <group>
+                                <group name="assignment_info">
+                                    <field name="owner_user_id" string="Assigned Engineer" options="{'no_create': True}"/>
+                                    <field name="maintenance_team_id" options="{'no_create': True}"/>
+                                    <field name="manager_id" options="{'no_create': True}"/>
+                                </group>
+                                <group name="shift_info">
+                                    <field name="shift_id" options="{'no_create': True}"/>
+                                    <field name="is_acknowledged"/>
+                                    <field name="acknowledged_date" readonly="1" invisible="not is_acknowledged"/>
+                                    <field name="acknowledged_by_id" readonly="1" invisible="not is_acknowledged"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group name="schedule">
+                                    <field name="schedule_date"/>
+                                    <field name="close_date"/>
+                                </group>
+                                <group name="status">
+                                    <field name="stage_done" invisible="1"/>
+                                    <field name="color" invisible="1"/>
+                                    <field name="company_id" groups="base.group_multi_company"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- Classification Tab -->
+                        <page string="Classification" name="classification" invisible="request_type != 'corrective'">
+                            <group>
+                                <group name="breakdown_info">
+                                    <field name="breakdown_type_id" options="{'no_create': True}"/>
+                                    <field name="phenomenon_id" options="{'no_create': True}"/>
+                                </group>
+                                <group name="analysis">
+                                    <field name="cause_id" options="{'no_create': True}"/>
+                                    <field name="countermeasure_id" options="{'no_create': True}"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="root_cause_analysis" placeholder="Detailed root cause analysis..." colspan="2"/>
+                            </group>
+                        </page>
+
+                        <!-- Technician Work Tab -->
+                        <page string="Technician Work" name="technician">
+                            <group>
+                                <group name="work_details">
+                                    <field name="action_taken" placeholder="Describe the action taken to resolve the issue..."/>
+                                    <field name="spares_used" placeholder="List of spare parts used..."/>
+                                </group>
+                                <group name="timing">
+                                    <field name="completion_time" widget="float_time"/>
+                                    <field name="downtime_hours" widget="float_time"/>
+                                    <field name="technician_remarks" placeholder="Additional technician remarks..."/>
+                                </group>
+                            </group>
+                            <group string="Work Quality">
+                                <group>
+                                    <field name="work_quality" widget="radio"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- Attachments Tab -->
+                        <page string="Attachments" name="attachments">
+                            <group>
+                                <field name="attachment_ids" widget="many2many_binary" nolabel="1" colspan="2"/>
+                            </group>
+                            <group>
+                                <field name="attachment_notes" placeholder="Notes about attachments..." colspan="2"/>
+                            </group>
+                        </page>
+
+                        <!-- Description Tab -->
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Additional maintenance request details and notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Maintenance Request Tree View -->
+    <record id="view_maintenance_request_tree" model="ir.ui.view">
+        <field name="name">maintenance.request.tree</field>
+        <field name="model">maintenance.request</field>
+        <field name="arch" type="xml">
+            <tree string="Maintenance Requests" sample="1" decoration-danger="priority == '3'" decoration-warning="priority == '2'" decoration-info="priority == '1'" decoration-muted="stage_done == True">
+                <field name="name"/>
+                <field name="request_type" widget="badge" decoration-info="request_type == 'preventive'" decoration-warning="request_type == 'corrective'"/>
+                <field name="request_date"/>
+                <field name="equipment_id"/>
+                <field name="department_id"/>
+                <field name="branch_id"/>
+                <field name="owner_user_id" widget="many2one_avatar_user"/>
+                <field name="priority" widget="priority"/>
+                <field name="is_pm" widget="boolean" string="PM"/>
+                <field name="is_acknowledged" widget="boolean"/>
+                <field name="stage_id" widget="badge"/>
+                <field name="stage_done" column_invisible="1"/>
+                <field name="schedule_date" optional="hide"/>
+                <field name="close_date" optional="hide"/>
+                <field name="downtime_hours" widget="float_time" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="color" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Maintenance Request Kanban View -->
+    <record id="view_maintenance_request_kanban" model="ir.ui.view">
+        <field name="name">maintenance.request.kanban</field>
+        <field name="model">maintenance.request</field>
+        <field name="arch" type="xml">
+            <kanban string="Maintenance Requests" default_group_by="stage_id" sample="1" class="o_kanban_small_column">
+                <field name="color"/>
+                <field name="name"/>
+                <field name="request_type"/>
+                <field name="equipment_id"/>
+                <field name="owner_user_id"/>
+                <field name="priority"/>
+                <field name="stage_id"/>
+                <field name="stage_done"/>
+                <field name="is_pm"/>
+                <field name="is_acknowledged"/>
+                <progressbar field="priority" colors='{"3": "danger", "2": "warning", "1": "info", "0": "success"}'/>
+                <templates>
+                    <t t-name="card">
+                        <div t-attf-class="oe_kanban_color_#{kanban_getcolor(record.color.raw_value)} oe_kanban_card oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <div class="o_kanban_record_top">
+                                    <div class="o_kanban_record_headings">
+                                        <strong class="o_kanban_record_title">
+                                            <field name="name"/>
+                                        </strong>
+                                    </div>
+                                    <div class="o_dropdown_kanban dropdown">
+                                        <a class="dropdown-toggle o-no-caret btn" role="button" data-bs-toggle="dropdown" href="#" aria-label="Dropdown menu" title="Dropdown menu">
+                                            <span class="fa fa-ellipsis-v"/>
+                                        </a>
+                                        <div class="dropdown-menu" role="menu">
+                                            <a role="menuitem" type="edit" class="dropdown-item">Edit</a>
+                                            <a role="menuitem" type="delete" class="dropdown-item">Delete</a>
+                                            <div role="separator" class="dropdown-divider"/>
+                                            <div role="separator" class="dropdown-item-text">Color</div>
+                                            <ul class="oe_kanban_colorpicker" data-field="color"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="o_kanban_record_body">
+                                    <field name="equipment_id"/>
+                                    <div>
+                                        <field name="request_type" widget="badge" decoration-info="request_type == 'preventive'" decoration-warning="request_type == 'corrective'"/>
+                                        <field name="priority" widget="priority"/>
+                                        <t t-if="record.is_pm.raw_value">
+                                            <span class="badge text-bg-primary">PM</span>
+                                        </t>
+                                    </div>
+                                </div>
+                                <div class="o_kanban_record_bottom">
+                                    <div class="oe_kanban_bottom_left">
+                                        <t t-if="record.is_acknowledged.raw_value">
+                                            <span class="badge text-bg-success" title="Acknowledged">
+                                                <i class="fa fa-check"/> Ack
+                                            </span>
+                                        </t>
+                                    </div>
+                                    <div class="oe_kanban_bottom_right">
+                                        <field name="owner_user_id" widget="many2one_avatar_user"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Maintenance Request Search View -->
+    <record id="view_maintenance_request_search" model="ir.ui.view">
+        <field name="name">maintenance.request.search</field>
+        <field name="model">maintenance.request</field>
+        <field name="arch" type="xml">
+            <search string="Maintenance Requests">
+                <field name="name" string="Request" filter_domain="['|', ('name', 'ilike', self), ('equipment_id', 'ilike', self)]"/>
+                <field name="equipment_id"/>
+                <field name="department_id"/>
+                <field name="branch_id"/>
+                <field name="owner_user_id"/>
+                <field name="stage_id"/>
+
+                <separator/>
+                <filter string="My Requests" name="my_requests" domain="[('owner_user_id', '=', uid)]"/>
+                <filter string="Unassigned" name="unassigned" domain="[('owner_user_id', '=', False)]"/>
+                <filter string="Not Acknowledged" name="not_acknowledged" domain="[('is_acknowledged', '=', False)]"/>
+
+                <separator/>
+                <filter string="Corrective" name="corrective" domain="[('request_type', '=', 'corrective')]"/>
+                <filter string="Preventive" name="preventive" domain="[('request_type', '=', 'preventive')]"/>
+                <filter string="PM Requests" name="pm_requests" domain="[('is_pm', '=', True)]"/>
+
+                <separator/>
+                <filter string="High Priority" name="high_priority" domain="[('priority', '=', '3')]"/>
+                <filter string="Normal Priority" name="normal_priority" domain="[('priority', '=', '2')]"/>
+                <filter string="Low Priority" name="low_priority" domain="[('priority', '=', '1')]"/>
+
+                <separator/>
+                <filter string="In Progress" name="in_progress" domain="[('stage_done', '=', False)]"/>
+                <filter string="Done" name="done" domain="[('stage_done', '=', True)]"/>
+
+                <separator/>
+                <filter string="This Week" name="this_week" domain="[('request_date', '&gt;=', (context_today() - datetime.timedelta(days=context_today().weekday())).strftime('%Y-%m-%d')), ('request_date', '&lt;=', (context_today() + datetime.timedelta(days=6-context_today().weekday())).strftime('%Y-%m-%d'))]"/>
+                <filter string="This Month" name="this_month" domain="[('request_date', '&gt;=', time.strftime('%Y-%m-01'))]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Stage" name="group_stage" context="{'group_by': 'stage_id'}"/>
+                    <filter string="Request Type" name="group_type" context="{'group_by': 'request_type'}"/>
+                    <filter string="Equipment" name="group_equipment" context="{'group_by': 'equipment_id'}"/>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Branch" name="group_branch" context="{'group_by': 'branch_id'}"/>
+                    <filter string="Assigned To" name="group_engineer" context="{'group_by': 'owner_user_id'}"/>
+                    <filter string="Priority" name="group_priority" context="{'group_by': 'priority'}"/>
+                    <filter string="Request Date" name="group_request_date" context="{'group_by': 'request_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Maintenance Request Calendar View -->
+    <record id="view_maintenance_request_calendar" model="ir.ui.view">
+        <field name="name">maintenance.request.calendar</field>
+        <field name="model">maintenance.request</field>
+        <field name="arch" type="xml">
+            <calendar string="Maintenance Schedule" date_start="schedule_date" date_stop="close_date" color="owner_user_id" mode="month" quick_create="0">
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="request_type"/>
+                <field name="priority" widget="priority"/>
+                <field name="stage_id"/>
+                <field name="owner_user_id" filters="1" avatar_field="avatar_128"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- Maintenance Request Pivot View -->
+    <record id="view_maintenance_request_pivot" model="ir.ui.view">
+        <field name="name">maintenance.request.pivot</field>
+        <field name="model">maintenance.request</field>
+        <field name="arch" type="xml">
+            <pivot string="Maintenance Analysis" sample="1">
+                <field name="department_id" type="row"/>
+                <field name="request_type" type="col"/>
+                <field name="downtime_hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Maintenance Request Graph View -->
+    <record id="view_maintenance_request_graph" model="ir.ui.view">
+        <field name="name">maintenance.request.graph</field>
+        <field name="model">maintenance.request</field>
+        <field name="arch" type="xml">
+            <graph string="Maintenance Analysis" sample="1">
+                <field name="request_date" interval="month"/>
+                <field name="request_type" type="col"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Maintenance Request Action -->
+    <record id="action_maintenance_request" model="ir.actions.act_window">
+        <field name="name">Maintenance Requests</field>
+        <field name="res_model">maintenance.request</field>
+        <field name="view_mode">tree,kanban,form,calendar,pivot,graph</field>
+        <field name="context">{'search_default_in_progress': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first maintenance request!
+            </p>
+            <p>
+                Track corrective and preventive maintenance requests for hospital equipment.
+                Assign engineers, track downtime, analyze breakdowns, and ensure timely resolution.
+            </p>
+        </field>
+    </record>
+
+    <!-- Maintenance Request Action - My Requests -->
+    <record id="action_my_maintenance_requests" model="ir.actions.act_window">
+        <field name="name">My Maintenance Requests</field>
+        <field name="res_model">maintenance.request</field>
+        <field name="view_mode">tree,kanban,form,calendar</field>
+        <field name="context">{'search_default_my_requests': 1, 'search_default_in_progress': 1}</field>
+        <field name="domain">[]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No maintenance requests assigned to you!
+            </p>
+        </field>
+    </record>
+
+</odoo>

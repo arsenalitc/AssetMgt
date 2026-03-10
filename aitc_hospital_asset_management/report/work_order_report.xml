@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Work Order Report Action -->
+    <record id="action_report_work_order" model="ir.actions.report">
+        <field name="name">Work Order Report</field>
+        <field name="model">maintenance.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">aitc_hospital_asset_management.report_work_order_template</field>
+        <field name="report_file">aitc_hospital_asset_management.report_work_order_template</field>
+        <field name="binding_model_id" ref="maintenance.model_maintenance_request"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+
+    <!-- Work Order Report Template -->
+    <template id="report_work_order_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <!-- Custom CSS for professional print output -->
+                        <style>
+                            .work-order-report {
+                                font-family: 'Helvetica', 'Arial', sans-serif;
+                                font-size: 11pt;
+                            }
+                            .report-header {
+                                text-align: center;
+                                border-bottom: 3px solid #2c3e50;
+                                padding-bottom: 15px;
+                                margin-bottom: 20px;
+                            }
+                            .report-title {
+                                font-size: 20pt;
+                                font-weight: bold;
+                                color: #2c3e50;
+                                margin-bottom: 5px;
+                            }
+                            .report-subtitle {
+                                font-size: 12pt;
+                                color: #7f8c8d;
+                            }
+                            .info-section {
+                                margin-bottom: 20px;
+                            }
+                            .section-title {
+                                font-size: 13pt;
+                                font-weight: bold;
+                                color: #2c3e50;
+                                background-color: #ecf0f1;
+                                padding: 8px 12px;
+                                margin-bottom: 10px;
+                                border-left: 4px solid #3498db;
+                            }
+                            .info-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-bottom: 15px;
+                            }
+                            .info-table td {
+                                padding: 6px 10px;
+                                border: 1px solid #ddd;
+                            }
+                            .info-label {
+                                font-weight: bold;
+                                width: 35%;
+                                background-color: #f8f9fa;
+                                color: #2c3e50;
+                            }
+                            .info-value {
+                                width: 65%;
+                            }
+                            .spare-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-top: 10px;
+                            }
+                            .spare-table th {
+                                background-color: #3498db;
+                                color: white;
+                                padding: 8px;
+                                text-align: left;
+                                font-weight: bold;
+                            }
+                            .spare-table td {
+                                padding: 6px 8px;
+                                border: 1px solid #ddd;
+                            }
+                            .spare-table tr:nth-child(even) {
+                                background-color: #f8f9fa;
+                            }
+                            .signature-section {
+                                margin-top: 40px;
+                                page-break-inside: avoid;
+                            }
+                            .signature-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                            }
+                            .signature-cell {
+                                width: 33%;
+                                padding: 15px;
+                                text-align: center;
+                                border: 1px solid #ddd;
+                                vertical-align: bottom;
+                            }
+                            .signature-line {
+                                border-top: 2px solid #2c3e50;
+                                margin-top: 50px;
+                                padding-top: 8px;
+                                font-weight: bold;
+                            }
+                            .text-muted {
+                                color: #7f8c8d;
+                            }
+                        </style>
+
+                        <div class="work-order-report">
+                            <!-- Report Header -->
+                            <div class="report-header">
+                                <div class="report-title">WORK ORDER REPORT</div>
+                                <div class="report-subtitle">Hospital Biomedical Engineering Department</div>
+                            </div>
+
+                            <!-- Work Order Details Section -->
+                            <div class="info-section">
+                                <div class="section-title">Work Order Information</div>
+                                <table class="info-table">
+                                    <tr>
+                                        <td class="info-label">Work Order Number:</td>
+                                        <td class="info-value"><strong><span t-field="doc.name"/></strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-label">Maintenance Type:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.maintenance_type" t-field="doc.maintenance_type"/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-label">Date Requested:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.request_date" t-field="doc.request_date" t-options='{"widget": "date"}'/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-label">Target Date:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.int_date" t-field="doc.int_date" t-options='{"widget": "date"}'/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-label">Current Stage:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.stage_id" t-field="doc.stage_id.name"/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Equipment Details Section -->
+                            <div class="info-section">
+                                <div class="section-title">Equipment Details</div>
+                                <table class="info-table">
+                                    <tr>
+                                        <td class="info-label">Equipment Name:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.equipment_id" t-field="doc.equipment_id.name"/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.equipment_id">
+                                        <td class="info-label">Asset Code:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.equipment_id.asset_code" t-field="doc.equipment_id.asset_code"/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.equipment_id">
+                                        <td class="info-label">Make/Model:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.equipment_id.make" t-field="doc.equipment_id.make"/>
+                                            <span t-if="doc.equipment_id.model"> / <span t-field="doc.equipment_id.model"/></span>
+                                            <span t-if="not doc.equipment_id.make and not doc.equipment_id.model">-</span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.equipment_id">
+                                        <td class="info-label">Serial Number:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.equipment_id.serial_no" t-field="doc.equipment_id.serial_no"/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Location Details Section -->
+                            <div class="info-section">
+                                <div class="section-title">Location Details</div>
+                                <table class="info-table">
+                                    <tr t-if="doc.branch_id">
+                                        <td class="info-label">Branch:</td>
+                                        <td class="info-value"><span t-field="doc.branch_id.name"/></td>
+                                    </tr>
+                                    <tr t-if="doc.department_id">
+                                        <td class="info-label">Department:</td>
+                                        <td class="info-value"><span t-field="doc.department_id.name"/></td>
+                                    </tr>
+                                    <tr t-if="doc.ward_id">
+                                        <td class="info-label">Ward:</td>
+                                        <td class="info-value"><span t-field="doc.ward_id.name"/></td>
+                                    </tr>
+                                    <tr t-if="doc.location_id">
+                                        <td class="info-label">Specific Location:</td>
+                                        <td class="info-value"><span t-field="doc.location_id.name"/></td>
+                                    </tr>
+                                    <tr t-if="not doc.branch_id and not doc.department_id and not doc.ward_id and not doc.location_id">
+                                        <td colspan="2" class="text-muted" style="text-align: center;">No location information available</td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Defect and Action Section -->
+                            <div class="info-section">
+                                <div class="section-title">Defect Description and Action Taken</div>
+                                <table class="info-table">
+                                    <tr>
+                                        <td class="info-label">Nature of Defect:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.defect" t-field="doc.defect"/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.description">
+                                        <td class="info-label">Description:</td>
+                                        <td class="info-value"><span t-field="doc.description"/></td>
+                                    </tr>
+                                    <tr t-if="doc.action_taken">
+                                        <td class="info-label">Action Taken:</td>
+                                        <td class="info-value"><span t-field="doc.action_taken"/></td>
+                                    </tr>
+                                    <tr t-if="doc.break_reason">
+                                        <td class="info-label">Breakdown Reason:</td>
+                                        <td class="info-value"><span t-field="doc.break_reason"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Timing Section -->
+                            <div class="info-section">
+                                <div class="section-title">Timing Details</div>
+                                <table class="info-table">
+                                    <tr t-if="doc.break_down">
+                                        <td class="info-label">Breakdown Date &amp; Time:</td>
+                                        <td class="info-value">
+                                            <span t-field="doc.break_down" t-options='{"widget": "datetime"}'/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.completed_time">
+                                        <td class="info-label">Completion Date &amp; Time:</td>
+                                        <td class="info-value">
+                                            <span t-field="doc.completed_time" t-options='{"widget": "datetime"}'/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.down_time">
+                                        <td class="info-label">Total Downtime:</td>
+                                        <td class="info-value">
+                                            <span t-field="doc.down_time" t-options='{"widget": "float_time"}'/> hours
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.shift_id">
+                                        <td class="info-label">Shift:</td>
+                                        <td class="info-value"><span t-field="doc.shift_id.name"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Spare Parts Section -->
+                            <div class="info-section" t-if="doc.spare_replaced and doc.spare_replace_line">
+                                <div class="section-title">Spare Parts Used</div>
+                                <table class="spare-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 10%;">Sr. No.</th>
+                                            <th style="width: 40%;">Spare Part Name</th>
+                                            <th style="width: 15%;">Quantity</th>
+                                            <th style="width: 35%;">Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="doc.spare_replace_line" t-as="spare">
+                                            <td style="text-align: center;"><t t-esc="spare_index + 1"/></td>
+                                            <td><span t-field="spare.name"/></td>
+                                            <td style="text-align: center;"><span t-field="spare.quantity"/></td>
+                                            <td>
+                                                <span t-if="spare.description" t-field="spare.description"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Assignment Section -->
+                            <div class="info-section">
+                                <div class="section-title">Assignment Details</div>
+                                <table class="info-table">
+                                    <tr t-if="doc.owner_user_id">
+                                        <td class="info-label">Reported By:</td>
+                                        <td class="info-value"><span t-field="doc.owner_user_id.name"/></td>
+                                    </tr>
+                                    <tr t-if="doc.user_id">
+                                        <td class="info-label">Assigned Engineer:</td>
+                                        <td class="info-value"><span t-field="doc.user_id.name"/></td>
+                                    </tr>
+                                    <tr t-if="doc.attend_user_id">
+                                        <td class="info-label">Attended By:</td>
+                                        <td class="info-value"><span t-field="doc.attend_user_id.name"/></td>
+                                    </tr>
+                                    <tr t-if="doc.manager_user_id">
+                                        <td class="info-label">BME Manager:</td>
+                                        <td class="info-value"><span t-field="doc.manager_user_id.name"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Signatures Section -->
+                            <div class="signature-section">
+                                <div class="section-title">Signatures</div>
+                                <table class="signature-table">
+                                    <tr>
+                                        <td class="signature-cell">
+                                            <div class="signature-line">
+                                                Reported By<br/>
+                                                <span t-if="doc.owner_user_id" class="text-muted">
+                                                    (<span t-field="doc.owner_user_id.name"/>)
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="signature-cell">
+                                            <div class="signature-line">
+                                                BME Engineer<br/>
+                                                <span t-if="doc.user_id" class="text-muted">
+                                                    (<span t-field="doc.user_id.name"/>)
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="signature-cell">
+                                            <div class="signature-line">
+                                                BME Manager<br/>
+                                                <span t-if="doc.manager_user_id" class="text-muted">
+                                                    (<span t-field="doc.manager_user_id.name"/>)
+                                                </span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Footer -->
+                            <div style="margin-top: 30px; padding-top: 10px; border-top: 1px solid #ddd; text-align: center; font-size: 9pt; color: #7f8c8d;">
+                                <p>This is a computer-generated report. Page <span class="page"/> of <span class="topage"/></p>
+                                <p>Generated on: <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M:%S')"/></p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

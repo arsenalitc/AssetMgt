@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Message Subtypes -->
+        <record id="mt_request_stage_open" model="mail.message.subtype">
+            <field name="name">Work Order Opened</field>
+            <field name="description">Work Order Opened</field>
+            <field name="internal" eval="False"/>
+            <field name="default" eval="True"/>
+        </record>
+
+        <record id="mt_request_stage_closed" model="mail.message.subtype">
+            <field name="name">Work Order Closed</field>
+            <field name="description">Work Order Closed</field>
+            <field name="internal" eval="False"/>
+            <field name="default" eval="True"/>
+        </record>
+
+        <!-- Email Template: Work Order Assignment -->
+        <record id="mail_template_work_order_assignment" model="mail.template">
+            <field name="name">Work Order Assignment</field>
+            <field name="model_id" ref="maintenance.model_maintenance_request"/>
+            <field name="subject">Work Order Assigned: {{ object.name }}</field>
+            <field name="email_from">{{ (object.create_uid.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.user_id.email }}</field>
+            <field name="body_html" type="html">
+                <div style="font-family: 'Lucida Grande', Ubuntu, Arial, Verdana, sans-serif; font-size: 13px; color: rgb(34, 34, 34); background-color: #FFF; ">
+                    <p>Hello {{ object.user_id.name }},</p>
+
+                    <p>A new work order has been assigned to you:</p>
+
+                    <table cellpadding="5" cellspacing="0" style="border: 1px solid #e1e1e1; border-collapse: collapse; width: 600px; margin-top: 10px;">
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold; width: 150px;">Work Order Number:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.name }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Equipment:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.equipment_id.name or 'N/A' }}</td>
+                        </tr>
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Request Type:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.maintenance_type }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Department:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.department_id.name or 'N/A' }}</td>
+                        </tr>
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Requested By:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.request_by.name or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Request Date:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.request_date }}</td>
+                        </tr>
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Description:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.description or 'N/A' }}</td>
+                        </tr>
+                    </table>
+
+                    <p style="margin-top: 20px;">
+                        <a href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;view_type=form&amp;model=maintenance.request"
+                           style="background-color: #875A7B; padding: 10px 20px; text-decoration: none; color: #fff; border-radius: 5px; display: inline-block;">
+                            View Work Order
+                        </a>
+                    </p>
+
+                    <p style="margin-top: 20px;">
+                        Best regards,<br/>
+                        {{ object.company_id.name }}
+                    </p>
+                </div>
+            </field>
+        </record>
+
+        <!-- Email Template: Work Order Stage Change - Open -->
+        <record id="mail_template_work_order_stage_open" model="mail.template">
+            <field name="name">Work Order Opened</field>
+            <field name="model_id" ref="maintenance.model_maintenance_request"/>
+            <field name="subject">Work Order Opened: {{ object.name }}</field>
+            <field name="email_from">{{ (object.user_id.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.request_by.email }}</field>
+            <field name="body_html" type="html">
+                <div style="font-family: 'Lucida Grande', Ubuntu, Arial, Verdana, sans-serif; font-size: 13px; color: rgb(34, 34, 34); background-color: #FFF; ">
+                    <p>Hello {{ object.request_by.name }},</p>
+
+                    <p>Your work order <strong>{{ object.name }}</strong> has been opened and work has started.</p>
+
+                    <table cellpadding="5" cellspacing="0" style="border: 1px solid #e1e1e1; border-collapse: collapse; width: 600px; margin-top: 10px;">
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold; width: 150px;">Work Order Number:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.name }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Equipment:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.equipment_id.name or 'N/A' }}</td>
+                        </tr>
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Assigned To:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.user_id.name or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Current Stage:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.stage_id.name }}</td>
+                        </tr>
+                    </table>
+
+                    <p style="margin-top: 20px;">
+                        <a href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;view_type=form&amp;model=maintenance.request"
+                           style="background-color: #875A7B; padding: 10px 20px; text-decoration: none; color: #fff; border-radius: 5px; display: inline-block;">
+                            View Work Order
+                        </a>
+                    </p>
+
+                    <p style="margin-top: 20px;">
+                        Best regards,<br/>
+                        {{ object.company_id.name }}
+                    </p>
+                </div>
+            </field>
+        </record>
+
+        <!-- Email Template: Work Order Stage Change - Closed -->
+        <record id="mail_template_work_order_stage_closed" model="mail.template">
+            <field name="name">Work Order Closed</field>
+            <field name="model_id" ref="maintenance.model_maintenance_request"/>
+            <field name="subject">Work Order Completed: {{ object.name }}</field>
+            <field name="email_from">{{ (object.user_id.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.request_by.email }}</field>
+            <field name="body_html" type="html">
+                <div style="font-family: 'Lucida Grande', Ubuntu, Arial, Verdana, sans-serif; font-size: 13px; color: rgb(34, 34, 34); background-color: #FFF; ">
+                    <p>Hello {{ object.request_by.name }},</p>
+
+                    <p>Your work order <strong>{{ object.name }}</strong> has been completed and closed.</p>
+
+                    <table cellpadding="5" cellspacing="0" style="border: 1px solid #e1e1e1; border-collapse: collapse; width: 600px; margin-top: 10px;">
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold; width: 150px;">Work Order Number:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.name }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Equipment:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.equipment_id.name or 'N/A' }}</td>
+                        </tr>
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Completed By:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.user_id.name or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Close Date:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.close_date or 'N/A' }}</td>
+                        </tr>
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Remarks:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.completion_remarks or 'N/A' }}</td>
+                        </tr>
+                    </table>
+
+                    <p style="margin-top: 20px;">
+                        <a href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;view_type=form&amp;model=maintenance.request"
+                           style="background-color: #875A7B; padding: 10px 20px; text-decoration: none; color: #fff; border-radius: 5px; display: inline-block;">
+                            View Work Order
+                        </a>
+                    </p>
+
+                    <p style="margin-top: 20px;">
+                        Best regards,<br/>
+                        {{ object.company_id.name }}
+                    </p>
+                </div>
+            </field>
+        </record>
+
+        <!-- Email Template: Contract Expiry Notification -->
+        <record id="mail_template_contract_expiry" model="mail.template">
+            <field name="name">Contract Expiry Notification</field>
+            <field name="model_id" ref="model_asset_contract"/>
+            <field name="subject">Contract Expiry Alert: {{ object.name }}</field>
+            <field name="email_from">{{ user.email_formatted }}</field>
+            <field name="email_to">{{ object.manager_id.email }}</field>
+            <field name="body_html" type="html">
+                <div style="font-family: 'Lucida Grande', Ubuntu, Arial, Verdana, sans-serif; font-size: 13px; color: rgb(34, 34, 34); background-color: #FFF; ">
+                    <p>Hello {{ object.manager_id.name }},</p>
+
+                    <p style="color: #d9534f; font-weight: bold;">This is an alert that the following contract is expiring soon:</p>
+
+                    <table cellpadding="5" cellspacing="0" style="border: 1px solid #e1e1e1; border-collapse: collapse; width: 600px; margin-top: 10px;">
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold; width: 150px;">Contract Number:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.name }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Contract Type:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.contract_type }}</td>
+                        </tr>
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Vendor:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.vendor_id.name or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Start Date:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.start_date }}</td>
+                        </tr>
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">End Date:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; color: #d9534f;">{{ object.end_date }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Contract Value:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.contract_value }} {{ object.currency_id.symbol }}</td>
+                        </tr>
+                    </table>
+
+                    <p style="margin-top: 20px;">
+                        Please take necessary action to renew or close this contract.
+                    </p>
+
+                    <p style="margin-top: 20px;">
+                        <a href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;view_type=form&amp;model=asset.contract"
+                           style="background-color: #875A7B; padding: 10px 20px; text-decoration: none; color: #fff; border-radius: 5px; display: inline-block;">
+                            View Contract
+                        </a>
+                    </p>
+
+                    <p style="margin-top: 20px;">
+                        Best regards,<br/>
+                        {{ object.company_id.name }}
+                    </p>
+                </div>
+            </field>
+        </record>
+
+        <!-- Email Template: Handover Acknowledgement -->
+        <record id="mail_template_handover_acknowledgement" model="mail.template">
+            <field name="name">Asset Handover Acknowledgement</field>
+            <field name="model_id" ref="model_asset_handover"/>
+            <field name="subject">Asset Handover Confirmation: {{ object.name }}</field>
+            <field name="email_from">{{ user.email_formatted }}</field>
+            <field name="email_to">{{ object.from_user_id.email }},{{ object.to_user_id.email }}</field>
+            <field name="body_html" type="html">
+                <div style="font-family: 'Lucida Grande', Ubuntu, Arial, Verdana, sans-serif; font-size: 13px; color: rgb(34, 34, 34); background-color: #FFF; ">
+                    <p>Dear Team,</p>
+
+                    <p>This is to confirm the asset handover as detailed below:</p>
+
+                    <table cellpadding="5" cellspacing="0" style="border: 1px solid #e1e1e1; border-collapse: collapse; width: 600px; margin-top: 10px;">
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold; width: 150px;">Handover Number:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.name }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Equipment:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.equipment_id.name or 'N/A' }}</td>
+                        </tr>
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">From Department:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.from_department_id.name or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">From User:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.from_user_id.name or 'N/A' }}</td>
+                        </tr>
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">To Department:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.to_department_id.name or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">To User:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.to_user_id.name or 'N/A' }}</td>
+                        </tr>
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Handover Date:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.handover_date }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Remarks:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.remarks or 'N/A' }}</td>
+                        </tr>
+                    </table>
+
+                    <p style="margin-top: 20px;">
+                        <a href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;view_type=form&amp;model=asset.handover"
+                           style="background-color: #875A7B; padding: 10px 20px; text-decoration: none; color: #fff; border-radius: 5px; display: inline-block;">
+                            View Handover
+                        </a>
+                    </p>
+
+                    <p style="margin-top: 20px;">
+                        Best regards,<br/>
+                        {{ object.company_id.name }}
+                    </p>
+                </div>
+            </field>
+        </record>
+
+        <!-- Email Template: Gate Pass Approval -->
+        <record id="mail_template_gate_pass_approval" model="mail.template">
+            <field name="name">Gate Pass Approval</field>
+            <field name="model_id" ref="model_asset_gate_pass"/>
+            <field name="subject">Gate Pass Approved: {{ object.name }}</field>
+            <field name="email_from">{{ user.email_formatted }}</field>
+            <field name="email_to">{{ object.requested_by.email }}</field>
+            <field name="body_html" type="html">
+                <div style="font-family: 'Lucida Grande', Ubuntu, Arial, Verdana, sans-serif; font-size: 13px; color: rgb(34, 34, 34); background-color: #FFF; ">
+                    <p>Hello {{ object.requested_by.name }},</p>
+
+                    <p style="color: #5cb85c; font-weight: bold;">Your gate pass has been approved.</p>
+
+                    <table cellpadding="5" cellspacing="0" style="border: 1px solid #e1e1e1; border-collapse: collapse; width: 600px; margin-top: 10px;">
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold; width: 150px;">Gate Pass Number:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.name }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Equipment:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.equipment_id.name or 'N/A' }}</td>
+                        </tr>
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Pass Type:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.pass_type }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Out Date:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.out_date }}</td>
+                        </tr>
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Expected Return:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.expected_return_date or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Purpose:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.purpose or 'N/A' }}</td>
+                        </tr>
+                        <tr style="background-color: #f5f5f5;">
+                            <td style="border: 1px solid #e1e1e1; padding: 8px; font-weight: bold;">Approved By:</td>
+                            <td style="border: 1px solid #e1e1e1; padding: 8px;">{{ object.approved_by.name or 'N/A' }}</td>
+                        </tr>
+                    </table>
+
+                    <p style="margin-top: 20px;">
+                        Please ensure the equipment is returned by the expected date if applicable.
+                    </p>
+
+                    <p style="margin-top: 20px;">
+                        <a href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;view_type=form&amp;model=asset.gate.pass"
+                           style="background-color: #875A7B; padding: 10px 20px; text-decoration: none; color: #fff; border-radius: 5px; display: inline-block;">
+                            View Gate Pass
+                        </a>
+                    </p>
+
+                    <p style="margin-top: 20px;">
+                        Best regards,<br/>
+                        {{ object.company_id.name }}
+                    </p>
+                </div>
+            </field>
+        </record>
+
+    </data>
+</odoo>

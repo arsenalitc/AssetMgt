@@ -1,0 +1,571 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Asset Condemnation Report Action -->
+    <record id="action_report_condemnation" model="ir.actions.report">
+        <field name="name">Condemnation Report</field>
+        <field name="model">asset.condemnation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">aitc_hospital_asset_management.report_condemnation_template</field>
+        <field name="report_file">aitc_hospital_asset_management.report_condemnation_template</field>
+        <field name="binding_model_id" ref="model_asset_condemnation"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+
+    <!-- Asset Condemnation Report Template -->
+    <template id="report_condemnation_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <!-- Custom CSS for professional print output -->
+                        <style>
+                            .condemnation-report {
+                                font-family: 'Helvetica', 'Arial', sans-serif;
+                                font-size: 11pt;
+                            }
+                            .report-header {
+                                text-align: center;
+                                border-bottom: 3px solid #c0392b;
+                                padding-bottom: 15px;
+                                margin-bottom: 20px;
+                            }
+                            .report-title {
+                                font-size: 20pt;
+                                font-weight: bold;
+                                color: #c0392b;
+                                margin-bottom: 5px;
+                            }
+                            .report-subtitle {
+                                font-size: 12pt;
+                                color: #7f8c8d;
+                            }
+                            .confidential-mark {
+                                display: inline-block;
+                                background-color: #c0392b;
+                                color: white;
+                                padding: 5px 20px;
+                                border-radius: 4px;
+                                font-weight: bold;
+                                margin-top: 10px;
+                            }
+                            .info-section {
+                                margin-bottom: 20px;
+                            }
+                            .section-title {
+                                font-size: 13pt;
+                                font-weight: bold;
+                                color: #c0392b;
+                                background-color: #f8d7da;
+                                padding: 8px 12px;
+                                margin-bottom: 10px;
+                                border-left: 4px solid #c0392b;
+                            }
+                            .info-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-bottom: 15px;
+                            }
+                            .info-table td {
+                                padding: 6px 10px;
+                                border: 1px solid #ddd;
+                            }
+                            .info-label {
+                                font-weight: bold;
+                                width: 35%;
+                                background-color: #f8f9fa;
+                                color: #2c3e50;
+                            }
+                            .info-value {
+                                width: 65%;
+                            }
+                            .financial-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-top: 10px;
+                            }
+                            .financial-table th {
+                                background-color: #34495e;
+                                color: white;
+                                padding: 10px;
+                                text-align: left;
+                                font-weight: bold;
+                            }
+                            .financial-table td {
+                                padding: 10px;
+                                border: 1px solid #ddd;
+                                font-size: 12pt;
+                            }
+                            .financial-value {
+                                text-align: right;
+                                font-weight: bold;
+                                color: #2c3e50;
+                            }
+                            .reason-box {
+                                background-color: #fff3cd;
+                                border: 2px solid #ffc107;
+                                padding: 15px;
+                                margin: 10px 0;
+                                border-radius: 4px;
+                            }
+                            .approval-section {
+                                margin-top: 30px;
+                                page-break-inside: avoid;
+                            }
+                            .approval-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-bottom: 20px;
+                            }
+                            .approval-table th {
+                                background-color: #34495e;
+                                color: white;
+                                padding: 8px;
+                                text-align: left;
+                                font-weight: bold;
+                                border: 1px solid #2c3e50;
+                            }
+                            .approval-table td {
+                                padding: 10px;
+                                border: 1px solid #ddd;
+                                vertical-align: top;
+                            }
+                            .approved {
+                                color: #27ae60;
+                                font-weight: bold;
+                            }
+                            .pending {
+                                color: #f39c12;
+                                font-weight: bold;
+                            }
+                            .rejected {
+                                color: #e74c3c;
+                                font-weight: bold;
+                            }
+                            .signature-section {
+                                margin-top: 30px;
+                                page-break-inside: avoid;
+                            }
+                            .signature-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                            }
+                            .signature-cell {
+                                width: 25%;
+                                padding: 15px;
+                                text-align: center;
+                                border: 1px solid #ddd;
+                                vertical-align: bottom;
+                            }
+                            .signature-line {
+                                border-top: 2px solid #2c3e50;
+                                margin-top: 50px;
+                                padding-top: 8px;
+                                font-weight: bold;
+                                font-size: 10pt;
+                            }
+                            .signature-info {
+                                font-size: 8pt;
+                                color: #7f8c8d;
+                                margin-top: 5px;
+                            }
+                            .text-muted {
+                                color: #7f8c8d;
+                            }
+                            .disposal-box {
+                                background-color: #d1f2eb;
+                                border: 2px solid #1abc9c;
+                                padding: 15px;
+                                margin: 15px 0;
+                                border-radius: 4px;
+                            }
+                            .committee-box {
+                                background-color: #e8f4f8;
+                                border: 1px solid #3498db;
+                                padding: 12px;
+                                margin: 10px 0;
+                                border-radius: 4px;
+                            }
+                        </style>
+
+                        <div class="condemnation-report">
+                            <!-- Report Header -->
+                            <div class="report-header">
+                                <div class="report-title">ASSET CONDEMNATION REPORT</div>
+                                <div class="report-subtitle">Equipment Write-Off / Disposal</div>
+                                <div class="confidential-mark">CONFIDENTIAL</div>
+                            </div>
+
+                            <!-- Basic Information -->
+                            <div class="info-section">
+                                <div class="section-title">Condemnation Information</div>
+                                <table class="info-table">
+                                    <tr>
+                                        <td class="info-label">Condemnation Reference:</td>
+                                        <td class="info-value"><strong><span t-field="doc.name"/></strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-label">Condemnation Date:</td>
+                                        <td class="info-value">
+                                            <span t-field="doc.condemnation_date" t-options='{"widget": "date"}'/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-label">Requested By:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.user_id" t-field="doc.user_id.name"/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-label">Current Status:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.state == 'approved'" class="approved">APPROVED</span>
+                                            <span t-elif="doc.state == 'disposed'" class="approved">DISPOSED</span>
+                                            <span t-elif="doc.state == 'rejected'" class="rejected">REJECTED</span>
+                                            <span t-else="" class="pending"><span t-field="doc.state"/></span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.request_id">
+                                        <td class="info-label">Related Work Order:</td>
+                                        <td class="info-value"><span t-field="doc.request_id.name"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Equipment Details -->
+                            <div class="info-section">
+                                <div class="section-title">Equipment Details</div>
+                                <table class="info-table">
+                                    <tr>
+                                        <td class="info-label">Equipment Name:</td>
+                                        <td class="info-value">
+                                            <strong><span t-field="doc.equipment_id.name"/></strong>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.equipment_id.asset_code">
+                                        <td class="info-label">Asset Code:</td>
+                                        <td class="info-value">
+                                            <span t-field="doc.equipment_id.asset_code"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.equipment_id.category_id">
+                                        <td class="info-label">Category:</td>
+                                        <td class="info-value">
+                                            <span t-field="doc.equipment_id.category_id.name"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.equipment_id.make or doc.equipment_id.model">
+                                        <td class="info-label">Make/Model:</td>
+                                        <td class="info-value">
+                                            <span t-if="doc.equipment_id.make" t-field="doc.equipment_id.make"/>
+                                            <span t-if="doc.equipment_id.model"> / <span t-field="doc.equipment_id.model"/></span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.equipment_id.serial_no">
+                                        <td class="info-label">Serial Number:</td>
+                                        <td class="info-value">
+                                            <span t-field="doc.equipment_id.serial_no"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.equipment_id.vendor_id">
+                                        <td class="info-label">Vendor:</td>
+                                        <td class="info-value">
+                                            <span t-field="doc.equipment_id.vendor_id.name"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.equipment_id.department_id">
+                                        <td class="info-label">Department:</td>
+                                        <td class="info-value">
+                                            <span t-field="doc.equipment_id.department_id.name"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Reason and Condition -->
+                            <div class="info-section">
+                                <div class="section-title">Reason for Condemnation</div>
+                                <div class="reason-box">
+                                    <strong>Reason:</strong><br/>
+                                    <span t-field="doc.reason"/>
+                                </div>
+                                <table class="info-table" t-if="doc.condition_report or doc.repair_history">
+                                    <tr t-if="doc.condition_report">
+                                        <td class="info-label">Condition Report:</td>
+                                        <td class="info-value"><span t-field="doc.condition_report"/></td>
+                                    </tr>
+                                    <tr t-if="doc.repair_history">
+                                        <td class="info-label">Repair History:</td>
+                                        <td class="info-value"><span t-field="doc.repair_history"/></td>
+                                    </tr>
+                                    <tr t-if="doc.total_repair_cost">
+                                        <td class="info-label">Total Repair Cost:</td>
+                                        <td class="info-value">
+                                            <span t-field="doc.total_repair_cost" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Financial Details -->
+                            <div class="info-section">
+                                <div class="section-title">Financial Details</div>
+                                <table class="financial-table">
+                                    <tr>
+                                        <th style="width: 60%;">Particulars</th>
+                                        <th style="width: 40%; text-align: right;">Amount</th>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Book Value</strong></td>
+                                        <td class="financial-value">
+                                            <span t-if="doc.book_value" t-field="doc.book_value" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Depreciation Value</strong></td>
+                                        <td class="financial-value">
+                                            <span t-if="doc.depreciation_value" t-field="doc.depreciation_value" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Estimated Scrap Value</strong></td>
+                                        <td class="financial-value">
+                                            <span t-if="doc.scrap_value" t-field="doc.scrap_value" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="doc.disposal_value and doc.state == 'disposed'">
+                                        <td><strong>Actual Disposal Value</strong></td>
+                                        <td class="financial-value">
+                                            <span t-field="doc.disposal_value" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Committee Information -->
+                            <div class="info-section" t-if="doc.committee_member_ids or doc.committee_meeting_date or doc.committee_decision">
+                                <div class="section-title">Committee Information</div>
+                                <div class="committee-box">
+                                    <table class="info-table">
+                                        <tr t-if="doc.committee_meeting_date">
+                                            <td class="info-label">Meeting Date:</td>
+                                            <td class="info-value">
+                                                <span t-field="doc.committee_meeting_date" t-options='{"widget": "date"}'/>
+                                            </td>
+                                        </tr>
+                                        <tr t-if="doc.committee_member_ids">
+                                            <td class="info-label">Committee Members:</td>
+                                            <td class="info-value">
+                                                <t t-foreach="doc.committee_member_ids" t-as="member">
+                                                    <span t-field="member.name"/>
+                                                    <span t-if="not member_last">, </span>
+                                                </t>
+                                            </td>
+                                        </tr>
+                                        <tr t-if="doc.committee_decision">
+                                            <td class="info-label">Committee Decision:</td>
+                                            <td class="info-value"><span t-field="doc.committee_decision"/></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Approval Status -->
+                            <div class="approval-section">
+                                <div class="section-title">Approval Status</div>
+                                <table class="approval-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 20%;">Level</th>
+                                            <th style="width: 15%;">Status</th>
+                                            <th style="width: 25%;">Approver</th>
+                                            <th style="width: 20%;">Date</th>
+                                            <th style="width: 20%;">Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>BME</strong></td>
+                                            <td>
+                                                <span t-if="doc.bme_approval" class="approved">✓ APPROVED</span>
+                                                <span t-else="" class="pending">PENDING</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.bme_approver_id" t-field="doc.bme_approver_id.name"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.bme_approval_date" t-field="doc.bme_approval_date" t-options='{"widget": "date"}'/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.bme_remarks" t-field="doc.bme_remarks"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>HOD</strong></td>
+                                            <td>
+                                                <span t-if="doc.hod_approval" class="approved">✓ APPROVED</span>
+                                                <span t-else="" class="pending">PENDING</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.hod_approver_id" t-field="doc.hod_approver_id.name"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.hod_approval_date" t-field="doc.hod_approval_date" t-options='{"widget": "date"}'/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.hod_remarks" t-field="doc.hod_remarks"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Admin</strong></td>
+                                            <td>
+                                                <span t-if="doc.admin_approval" class="approved">✓ APPROVED</span>
+                                                <span t-else="" class="pending">PENDING</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.admin_approver_id" t-field="doc.admin_approver_id.name"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.admin_approval_date" t-field="doc.admin_approval_date" t-options='{"widget": "date"}'/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.admin_remarks" t-field="doc.admin_remarks"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Management</strong></td>
+                                            <td>
+                                                <span t-if="doc.management_approval" class="approved">✓ APPROVED</span>
+                                                <span t-else="" class="pending">PENDING</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.management_approver_id" t-field="doc.management_approver_id.name"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.management_approval_date" t-field="doc.management_approval_date" t-options='{"widget": "date"}'/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="doc.management_remarks" t-field="doc.management_remarks"/>
+                                                <span t-else="">-</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Disposal Information -->
+                            <div class="info-section" t-if="doc.state == 'disposed' or doc.disposal_method">
+                                <div class="section-title">Disposal Information</div>
+                                <div class="disposal-box">
+                                    <table class="info-table">
+                                        <tr t-if="doc.disposal_method">
+                                            <td class="info-label">Disposal Method:</td>
+                                            <td class="info-value">
+                                                <strong><span t-field="doc.disposal_method"/></strong>
+                                            </td>
+                                        </tr>
+                                        <tr t-if="doc.disposal_date">
+                                            <td class="info-label">Disposal Date:</td>
+                                            <td class="info-value">
+                                                <span t-field="doc.disposal_date" t-options='{"widget": "date"}'/>
+                                            </td>
+                                        </tr>
+                                        <tr t-if="doc.disposal_value">
+                                            <td class="info-label">Disposal Value:</td>
+                                            <td class="info-value">
+                                                <span t-field="doc.disposal_value" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                            </td>
+                                        </tr>
+                                        <tr t-if="doc.disposal_buyer">
+                                            <td class="info-label">Buyer/Recipient:</td>
+                                            <td class="info-value"><span t-field="doc.disposal_buyer"/></td>
+                                        </tr>
+                                        <tr t-if="doc.disposal_remarks">
+                                            <td class="info-label">Disposal Remarks:</td>
+                                            <td class="info-value"><span t-field="doc.disposal_remarks"/></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Approval Signatures -->
+                            <div class="signature-section">
+                                <div class="section-title">Approval Signatures</div>
+                                <table class="signature-table">
+                                    <tr>
+                                        <td class="signature-cell">
+                                            <div class="signature-line">BME Manager</div>
+                                            <div class="signature-info">
+                                                <span t-if="doc.bme_approver_id">
+                                                    <span t-field="doc.bme_approver_id.name"/><br/>
+                                                </span>
+                                                <span t-if="doc.bme_approval_date">
+                                                    <span t-field="doc.bme_approval_date" t-options='{"widget": "date"}'/>
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="signature-cell">
+                                            <div class="signature-line">HOD</div>
+                                            <div class="signature-info">
+                                                <span t-if="doc.hod_approver_id">
+                                                    <span t-field="doc.hod_approver_id.name"/><br/>
+                                                </span>
+                                                <span t-if="doc.hod_approval_date">
+                                                    <span t-field="doc.hod_approval_date" t-options='{"widget": "date"}'/>
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="signature-cell">
+                                            <div class="signature-line">Admin</div>
+                                            <div class="signature-info">
+                                                <span t-if="doc.admin_approver_id">
+                                                    <span t-field="doc.admin_approver_id.name"/><br/>
+                                                </span>
+                                                <span t-if="doc.admin_approval_date">
+                                                    <span t-field="doc.admin_approval_date" t-options='{"widget": "date"}'/>
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="signature-cell">
+                                            <div class="signature-line">Management</div>
+                                            <div class="signature-info">
+                                                <span t-if="doc.management_approver_id">
+                                                    <span t-field="doc.management_approver_id.name"/><br/>
+                                                </span>
+                                                <span t-if="doc.management_approval_date">
+                                                    <span t-field="doc.management_approval_date" t-options='{"widget": "date"}'/>
+                                                </span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Footer -->
+                            <div style="margin-top: 30px; padding-top: 10px; border-top: 1px solid #ddd; text-align: center; font-size: 9pt; color: #7f8c8d;">
+                                <p style="color: #c0392b; font-weight: bold;">CONFIDENTIAL DOCUMENT - Handle with Care</p>
+                                <p>This is a computer-generated condemnation report. Page <span class="page"/> of <span class="topage"/></p>
+                                <p>Generated on: <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M:%S')"/></p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

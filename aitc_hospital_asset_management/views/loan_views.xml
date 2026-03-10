@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- ========================================
+         ASSET LOAN VIEWS
+         ======================================== -->
+
+    <!-- Form View -->
+    <record id="view_asset_loan_form" model="ir.ui.view">
+        <field name="name">asset.loan.form</field>
+        <field name="model">asset.loan</field>
+        <field name="arch" type="xml">
+            <form string="Asset Loan / Internal Transfer">
+                <header>
+                    <button name="action_request" string="Submit Request" type="object"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object"
+                            class="oe_highlight" invisible="state != 'requested'"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            invisible="state != 'requested'"/>
+                    <button name="action_issue" string="Issue Equipment" type="object"
+                            class="oe_highlight" invisible="state != 'approved'"/>
+                    <button name="action_return" string="Return Equipment" type="object"
+                            class="oe_highlight" invisible="state != 'issued'"/>
+                    <button name="action_close" string="Close" type="object"
+                            invisible="state not in ['returned', 'rejected']"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object"
+                            invisible="state not in ['requested', 'rejected']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,requested,approved,issued,returned,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(maintenance.maintenance_equipment_action)d" type="action"
+                                class="oe_stat_button" icon="fa-cubes"
+                                context="{'search_default_equipment_id': equipment_id}">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Equipment</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group name="equipment_loan_type" string="Equipment &amp; Loan Type">
+                            <field name="equipment_id" options="{'no_create': True}"/>
+                            <field name="loan_type" widget="radio" options="{'horizontal': true}"/>
+                        </group>
+                        <group name="request_info" string="Request Information">
+                            <field name="request_user_id"/>
+                            <field name="request_date"/>
+                            <field name="urgency" widget="badge"
+                                   decoration-info="urgency == 'normal'"
+                                   decoration-warning="urgency == 'urgent'"
+                                   decoration-danger="urgency == 'emergency'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group name="source_location" string="Source Location (From)">
+                            <field name="from_branch_id"/>
+                            <field name="from_department_id"/>
+                            <field name="from_ward_id" options="{'no_create': True}"/>
+                            <field name="from_location_id" options="{'no_create': True}"/>
+                        </group>
+                        <group name="destination_location" string="Destination Location (To)">
+                            <field name="to_branch_id"/>
+                            <field name="to_department_id"/>
+                            <field name="to_ward_id" options="{'no_create': True}"/>
+                            <field name="to_location_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Request Details" name="request">
+                            <group>
+                                <field name="request_reason" nolabel="1" colspan="2" placeholder="Reason for equipment loan/transfer..."/>
+                            </group>
+                        </page>
+                        <page string="Approval" name="approval">
+                            <group>
+                                <group>
+                                    <field name="approved_by_id" readonly="1"/>
+                                    <field name="approval_date" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="approval_remarks" nolabel="1" colspan="2" placeholder="Approval/Rejection remarks..."/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Issue / Handover" name="issue">
+                            <group>
+                                <group>
+                                    <field name="issue_user_id" string="Issued By (BME Staff)"/>
+                                    <field name="issue_date"/>
+                                    <field name="handover_to_id" string="Received By (Destination)"/>
+                                    <field name="condition_at_issue" widget="badge"
+                                           decoration-success="condition_at_issue == 'excellent'"
+                                           decoration-info="condition_at_issue == 'good'"
+                                           decoration-warning="condition_at_issue == 'fair'"
+                                           decoration-danger="condition_at_issue == 'needs_attention'"/>
+                                </group>
+                                <group>
+                                    <field name="handover_remarks" nolabel="1" colspan="2" placeholder="Handover remarks and condition notes..."/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Return" name="return">
+                            <group>
+                                <group>
+                                    <field name="expected_return_date"/>
+                                    <field name="actual_return_date"/>
+                                    <field name="overdue_days" readonly="1"
+                                           invisible="overdue_days == 0"
+                                           decoration-danger="overdue_days > 0"/>
+                                    <field name="return_user_id"/>
+                                    <field name="received_by_id" string="Received By (BME Staff)"/>
+                                    <field name="condition_at_return" widget="badge"
+                                           decoration-success="condition_at_return == 'excellent'"
+                                           decoration-info="condition_at_return == 'good'"
+                                           decoration-warning="condition_at_return == 'fair'"
+                                           decoration-danger="condition_at_return == 'damaged'"/>
+                                </group>
+                                <group>
+                                    <field name="return_remarks" nolabel="1" colspan="2" placeholder="Return remarks and condition notes..."/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Additional Notes" name="notes">
+                            <field name="notes" nolabel="1" placeholder="Additional notes or instructions..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_asset_loan_tree" model="ir.ui.view">
+        <field name="name">asset.loan.tree</field>
+        <field name="model">asset.loan</field>
+        <field name="arch" type="xml">
+            <list string="Asset Loans" sample="1" multi_edit="1">
+                <field name="name" readonly="1"/>
+                <field name="request_date"/>
+                <field name="equipment_id"/>
+                <field name="loan_type" optional="show"/>
+                <field name="from_department_id" optional="show"/>
+                <field name="to_department_id"/>
+                <field name="request_user_id" optional="hide"/>
+                <field name="urgency" widget="badge"
+                       decoration-info="urgency == 'normal'"
+                       decoration-warning="urgency == 'urgent'"
+                       decoration-danger="urgency == 'emergency'"
+                       optional="show"/>
+                <field name="approved_by_id" optional="hide"/>
+                <field name="issue_date" optional="show"/>
+                <field name="expected_return_date" optional="show"/>
+                <field name="actual_return_date" optional="hide"/>
+                <field name="overdue_days" optional="show"
+                       decoration-danger="overdue_days > 0"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'requested'"
+                       decoration-primary="state == 'approved'"
+                       decoration-success="state == 'issued'"
+                       decoration-muted="state in ['returned', 'closed']"
+                       decoration-danger="state == 'rejected'"/>
+                <field name="company_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_asset_loan_search" model="ir.ui.view">
+        <field name="name">asset.loan.search</field>
+        <field name="model">asset.loan</field>
+        <field name="arch" type="xml">
+            <search string="Search Asset Loans">
+                <field name="name" string="Loan Reference" filter_domain="[('name', 'ilike', self)]"/>
+                <field name="equipment_id"/>
+                <field name="from_department_id"/>
+                <field name="to_department_id"/>
+                <field name="request_user_id"/>
+                <field name="approved_by_id"/>
+
+                <separator/>
+                <filter string="Department to Department" name="filter_dept_to_dept" domain="[('loan_type', '=', 'dept_to_dept')]"/>
+                <filter string="BME Standby Equipment" name="filter_bme_standby" domain="[('loan_type', '=', 'bme_standby')]"/>
+
+                <separator/>
+                <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Requested" name="filter_requested" domain="[('state', '=', 'requested')]"/>
+                <filter string="Approved" name="filter_approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Issued" name="filter_issued" domain="[('state', '=', 'issued')]"/>
+                <filter string="Returned" name="filter_returned" domain="[('state', '=', 'returned')]"/>
+                <filter string="Rejected" name="filter_rejected" domain="[('state', '=', 'rejected')]"/>
+                <filter string="Closed" name="filter_closed" domain="[('state', '=', 'closed')]"/>
+
+                <separator/>
+                <filter string="Normal Priority" name="filter_normal" domain="[('urgency', '=', 'normal')]"/>
+                <filter string="Urgent" name="filter_urgent" domain="[('urgency', '=', 'urgent')]"/>
+                <filter string="Emergency" name="filter_emergency" domain="[('urgency', '=', 'emergency')]"/>
+
+                <separator/>
+                <filter string="Overdue" name="filter_overdue" domain="[('overdue_days', '&gt;', 0)]"/>
+                <filter string="Due Soon (7 Days)" name="filter_due_soon"
+                        domain="[('expected_return_date', '&lt;=', (context_today() + datetime.timedelta(days=7)).strftime('%Y-%m-%d')),
+                                 ('expected_return_date', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                                 ('state', '=', 'issued')]"/>
+
+                <separator/>
+                <filter string="This Week" name="filter_this_week"
+                        domain="[('request_date', '&gt;=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <filter string="This Month" name="filter_this_month"
+                        domain="[('request_date', '&gt;=', (context_today().replace(day=1)).strftime('%Y-%m-%d'))]"/>
+                <filter string="This Year" name="filter_this_year"
+                        domain="[('request_date', '&gt;=', (context_today().replace(month=1, day=1)).strftime('%Y-%m-%d'))]"/>
+
+                <separator/>
+                <filter string="My Requests" name="filter_my_requests" domain="[('request_user_id', '=', uid)]"/>
+                <filter string="My Approvals" name="filter_my_approvals" domain="[('approved_by_id', '=', uid)]"/>
+
+                <separator/>
+                <filter string="Archived" name="filter_inactive" domain="[('active', '=', False)]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Loan Type" name="group_loan_type" context="{'group_by': 'loan_type'}"/>
+                    <filter string="Urgency" name="group_urgency" context="{'group_by': 'urgency'}"/>
+                    <filter string="Equipment" name="group_equipment" context="{'group_by': 'equipment_id'}"/>
+                    <filter string="Source Department" name="group_from_dept" context="{'group_by': 'from_department_id'}"/>
+                    <filter string="Destination Department" name="group_to_dept" context="{'group_by': 'to_department_id'}"/>
+                    <filter string="Requested By" name="group_requester" context="{'group_by': 'request_user_id'}"/>
+                    <filter string="Approved By" name="group_approver" context="{'group_by': 'approved_by_id'}"/>
+                    <filter string="Request Date" name="group_request_date" context="{'group_by': 'request_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_asset_loan" model="ir.actions.act_window">
+        <field name="name">Asset Loans</field>
+        <field name="res_model">asset.loan</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Asset Loan / Internal Transfer
+            </p>
+            <p>
+                Manage internal equipment transfers between departments and BME standby equipment issuance.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Item -->
+    <menuitem id="menu_asset_loan_all"
+              name="All Loans"
+              parent="menu_internal_loan_root"
+              action="action_asset_loan"
+              sequence="30"/>
+
+</odoo>

@@ -1,0 +1,609 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Main Menu -->
+    <menuitem id="menu_hospital_asset_root"
+              name="Hospital Asset Management"
+              web_icon="aitc_hospital_asset_management,static/description/icon.png"
+              sequence="10"/>
+
+    <!-- Equipment Menu -->
+    <menuitem id="menu_equipment_root"
+              name="Equipment"
+              parent="menu_hospital_asset_root"
+              sequence="10"/>
+
+    <menuitem id="menu_equipment_list"
+              name="Equipment List"
+              parent="menu_equipment_root"
+              action="action_hospital_equipment"
+              sequence="10"/>
+
+    <menuitem id="menu_equipment_by_type"
+              name="Equipment by Type"
+              parent="menu_equipment_root"
+              action="action_hospital_equipment_by_type"
+              sequence="20"/>
+
+    <menuitem id="menu_equipment_by_department"
+              name="Equipment by Department"
+              parent="menu_equipment_root"
+              action="action_hospital_equipment_by_department"
+              sequence="30"/>
+
+    <!-- Work Orders Menu -->
+    <menuitem id="menu_work_order_root"
+              name="Work Orders"
+              parent="menu_hospital_asset_root"
+              sequence="20"/>
+
+    <menuitem id="menu_work_order_all"
+              name="All Work Orders"
+              parent="menu_work_order_root"
+              action="action_hospital_work_order"
+              sequence="10"/>
+
+    <menuitem id="menu_work_order_open"
+              name="Open Work Orders"
+              parent="menu_work_order_root"
+              action="action_hospital_work_order_open"
+              sequence="20"/>
+
+    <menuitem id="menu_pm_schedule"
+              name="PM Schedule"
+              parent="menu_work_order_root"
+              action="action_hospital_pm_schedule"
+              sequence="30"/>
+
+    <!-- Contracts Menu -->
+    <menuitem id="menu_contract_root"
+              name="Contracts"
+              parent="menu_hospital_asset_root"
+              sequence="30"/>
+
+    <menuitem id="menu_amc_contract"
+              name="AMC Contracts"
+              parent="menu_contract_root"
+              action="action_hospital_amc_contract"
+              sequence="10"/>
+
+    <menuitem id="menu_cmc_contract"
+              name="CMC Contracts"
+              parent="menu_contract_root"
+              action="action_hospital_cmc_contract"
+              sequence="20"/>
+
+    <menuitem id="menu_contract_expiring"
+              name="Expiring Contracts"
+              parent="menu_contract_root"
+              action="action_hospital_contract_expiring"
+              sequence="30"/>
+
+    <!-- Handovers Menu -->
+    <menuitem id="menu_handover_root"
+              name="Handovers"
+              parent="menu_hospital_asset_root"
+              sequence="40"/>
+
+    <menuitem id="menu_handover_pending"
+              name="Pending Handovers"
+              parent="menu_handover_root"
+              action="action_hospital_handover_pending"
+              sequence="10"/>
+
+    <menuitem id="menu_handover_completed"
+              name="Completed Handovers"
+              parent="menu_handover_root"
+              action="action_hospital_handover_completed"
+              sequence="20"/>
+
+    <!-- Condemnation Menu -->
+    <menuitem id="menu_condemnation_root"
+              name="Condemnation"
+              parent="menu_hospital_asset_root"
+              sequence="50"/>
+
+    <menuitem id="menu_condemnation_pending"
+              name="Pending Approval"
+              parent="menu_condemnation_root"
+              action="action_hospital_condemnation_pending"
+              sequence="10"/>
+
+    <menuitem id="menu_condemnation_approved"
+              name="Approved"
+              parent="menu_condemnation_root"
+              action="action_hospital_condemnation_approved"
+              sequence="20"/>
+
+    <!-- Gate Pass Menu -->
+    <menuitem id="menu_gate_pass_root"
+              name="Gate Pass"
+              parent="menu_hospital_asset_root"
+              sequence="60"/>
+
+    <menuitem id="menu_gate_pass_open"
+              name="Open Gate Passes"
+              parent="menu_gate_pass_root"
+              action="action_hospital_gate_pass_open"
+              sequence="10"/>
+
+    <menuitem id="menu_gate_pass_pending_return"
+              name="Pending Return"
+              parent="menu_gate_pass_root"
+              action="action_hospital_gate_pass_pending_return"
+              sequence="20"/>
+
+    <!-- Incidents Menu -->
+    <menuitem id="menu_incident_root"
+              name="Incidents"
+              parent="menu_hospital_asset_root"
+              sequence="70"/>
+
+    <menuitem id="menu_incident_open"
+              name="Open Incidents"
+              parent="menu_incident_root"
+              action="action_hospital_incident_open"
+              sequence="10"/>
+
+    <menuitem id="menu_incident_investigation"
+              name="Under Investigation"
+              parent="menu_incident_root"
+              action="action_hospital_incident_investigation"
+              sequence="20"/>
+
+    <!-- Internal Loans Menu -->
+    <menuitem id="menu_internal_loan_root"
+              name="Internal Loans"
+              parent="menu_hospital_asset_root"
+              sequence="80"/>
+
+    <menuitem id="menu_internal_loan_active"
+              name="Active Loans"
+              parent="menu_internal_loan_root"
+              action="action_hospital_internal_loan_active"
+              sequence="10"/>
+
+    <menuitem id="menu_internal_loan_history"
+              name="Loan History"
+              parent="menu_internal_loan_root"
+              action="action_hospital_internal_loan_history"
+              sequence="20"/>
+
+    <!-- Consumables & Accessories Menu -->
+    <menuitem id="menu_consumables_accessories_root"
+              name="Consumables &amp; Accessories"
+              parent="menu_hospital_asset_root"
+              sequence="90"/>
+
+    <menuitem id="menu_consumables"
+              name="Consumables"
+              parent="menu_consumables_accessories_root"
+              action="action_hospital_consumables"
+              sequence="10"/>
+
+    <menuitem id="menu_accessories"
+              name="Accessories"
+              parent="menu_consumables_accessories_root"
+              action="action_hospital_accessories"
+              sequence="20"/>
+
+    <!-- Dashboard Menu -->
+    <menuitem id="menu_dashboard"
+              name="Dashboard"
+              parent="menu_hospital_asset_root"
+              sequence="100"/>
+
+    <!-- Reports Menu -->
+    <menuitem id="menu_reports_root"
+              name="Reports"
+              parent="menu_hospital_asset_root"
+              sequence="110"/>
+
+    <menuitem id="menu_report_equipment"
+              name="Equipment Reports"
+              parent="menu_reports_root"
+              sequence="10"/>
+
+    <menuitem id="menu_report_maintenance"
+              name="Maintenance Reports"
+              parent="menu_reports_root"
+              sequence="20"/>
+
+    <menuitem id="menu_report_contract"
+              name="Contract Reports"
+              parent="menu_reports_root"
+              sequence="30"/>
+
+    <menuitem id="menu_report_incident"
+              name="Incident Reports"
+              parent="menu_reports_root"
+              sequence="40"/>
+
+    <!-- Configuration Menu -->
+    <menuitem id="menu_configuration_root"
+              name="Configuration"
+              parent="menu_hospital_asset_root"
+              sequence="120"/>
+
+    <!-- Masters Submenu -->
+    <menuitem id="menu_masters_root"
+              name="Masters"
+              parent="menu_configuration_root"
+              sequence="10"/>
+
+    <!-- Hospital Structure Masters -->
+    <menuitem id="menu_hospital_structure"
+              name="Hospital Structure"
+              parent="menu_masters_root"
+              sequence="10"/>
+
+    <menuitem id="menu_hospital_branch"
+              name="Branches"
+              parent="menu_hospital_structure"
+              action="action_hospital_branch"
+              sequence="10"/>
+
+    <menuitem id="menu_hospital_block"
+              name="Blocks"
+              parent="menu_hospital_structure"
+              action="action_hospital_block"
+              sequence="20"/>
+
+    <menuitem id="menu_hospital_floor"
+              name="Floors"
+              parent="menu_hospital_structure"
+              action="action_hospital_floor"
+              sequence="30"/>
+
+    <menuitem id="menu_hospital_department"
+              name="Departments"
+              parent="menu_hospital_structure"
+              action="action_hospital_department"
+              sequence="40"/>
+
+    <menuitem id="menu_hospital_ward"
+              name="Wards"
+              parent="menu_hospital_structure"
+              action="action_hospital_ward"
+              sequence="50"/>
+
+    <!-- Plant Structure Masters -->
+    <menuitem id="menu_plant_structure"
+              name="Plant Structure"
+              parent="menu_masters_root"
+              sequence="20"/>
+
+    <menuitem id="menu_main_plant"
+              name="Plants"
+              parent="menu_plant_structure"
+              action="action_main_plant"
+              sequence="10"/>
+
+    <menuitem id="menu_main_division"
+              name="Divisions"
+              parent="menu_plant_structure"
+              action="action_main_division"
+              sequence="20"/>
+
+    <menuitem id="menu_main_cell"
+              name="Cells"
+              parent="menu_plant_structure"
+              action="action_main_cell"
+              sequence="30"/>
+
+    <menuitem id="menu_main_location"
+              name="Locations"
+              parent="menu_plant_structure"
+              action="action_main_location"
+              sequence="40"/>
+
+    <!-- Other Masters -->
+    <menuitem id="menu_other_masters"
+              name="Other Masters"
+              parent="menu_masters_root"
+              sequence="30"/>
+
+    <menuitem id="menu_main_shift"
+              name="Shifts"
+              parent="menu_other_masters"
+              action="action_main_shift"
+              sequence="10"/>
+
+    <menuitem id="menu_main_group"
+              name="Groups"
+              parent="menu_other_masters"
+              action="action_main_group"
+              sequence="20"/>
+
+    <menuitem id="menu_main_type"
+              name="Types"
+              parent="menu_other_masters"
+              action="action_main_type"
+              sequence="30"/>
+
+    <menuitem id="menu_main_type_data"
+              name="Type Data"
+              parent="menu_other_masters"
+              action="action_main_type_data"
+              sequence="40"/>
+
+    <menuitem id="menu_equipment_category"
+              name="Equipment Categories"
+              parent="menu_other_masters"
+              action="action_hospital_equipment_category"
+              sequence="50"/>
+
+    <menuitem id="menu_equipment_type"
+              name="Equipment Types"
+              parent="menu_other_masters"
+              action="action_hospital_equipment_type"
+              sequence="60"/>
+
+    <menuitem id="menu_vendor"
+              name="Vendors"
+              parent="menu_other_masters"
+              action="action_hospital_vendor"
+              sequence="70"/>
+
+    <!-- Settings Submenu -->
+    <menuitem id="menu_settings"
+              name="Settings"
+              parent="menu_configuration_root"
+              sequence="20"/>
+
+    <!-- Actions for Equipment -->
+    <record id="action_hospital_equipment" model="ir.actions.act_window">
+        <field name="name">Equipment</field>
+        <field name="res_model">hospital.equipment</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add your first Equipment
+            </p>
+            <p>
+                Register and manage hospital equipment assets.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_hospital_equipment_by_type" model="ir.actions.act_window">
+        <field name="name">Equipment by Type</field>
+        <field name="res_model">hospital.equipment</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_group_by_type': 1}</field>
+    </record>
+
+    <record id="action_hospital_equipment_by_department" model="ir.actions.act_window">
+        <field name="name">Equipment by Department</field>
+        <field name="res_model">hospital.equipment</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_group_by_department': 1}</field>
+    </record>
+
+    <!-- Actions for Work Orders -->
+    <record id="action_hospital_work_order" model="ir.actions.act_window">
+        <field name="name">Work Orders</field>
+        <field name="res_model">hospital.work.order</field>
+        <field name="view_mode">kanban,tree,form,calendar,pivot,graph</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Work Order
+            </p>
+            <p>
+                Manage maintenance and repair work orders for equipment.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_hospital_work_order_open" model="ir.actions.act_window">
+        <field name="name">Open Work Orders</field>
+        <field name="res_model">hospital.work.order</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="domain">[('state', 'in', ['draft', 'in_progress', 'pending'])]</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <record id="action_hospital_pm_schedule" model="ir.actions.act_window">
+        <field name="name">PM Schedule</field>
+        <field name="res_model">hospital.pm.schedule</field>
+        <field name="view_mode">tree,form,calendar</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first PM Schedule
+            </p>
+            <p>
+                Define preventive maintenance schedules for equipment.
+            </p>
+        </field>
+    </record>
+
+    <!-- Actions for Contracts -->
+    <record id="action_hospital_amc_contract" model="ir.actions.act_window">
+        <field name="name">AMC Contracts</field>
+        <field name="res_model">hospital.amc.contract</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first AMC Contract
+            </p>
+            <p>
+                Manage Annual Maintenance Contracts for equipment.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_hospital_cmc_contract" model="ir.actions.act_window">
+        <field name="name">CMC Contracts</field>
+        <field name="res_model">hospital.cmc.contract</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first CMC Contract
+            </p>
+            <p>
+                Manage Comprehensive Maintenance Contracts for equipment.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_hospital_contract_expiring" model="ir.actions.act_window">
+        <field name="name">Expiring Contracts</field>
+        <field name="res_model">hospital.amc.contract</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('end_date', '&lt;=', (context_today() + relativedelta(months=3)).strftime('%Y-%m-%d'))]</field>
+        <field name="context">{'search_default_expiring': 1}</field>
+    </record>
+
+    <!-- Actions for Handovers -->
+    <record id="action_hospital_handover_pending" model="ir.actions.act_window">
+        <field name="name">Pending Handovers</field>
+        <field name="res_model">hospital.handover</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', 'in', ['draft', 'pending'])]</field>
+        <field name="context">{'search_default_pending': 1}</field>
+    </record>
+
+    <record id="action_hospital_handover_completed" model="ir.actions.act_window">
+        <field name="name">Completed Handovers</field>
+        <field name="res_model">hospital.handover</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'completed')]</field>
+        <field name="context">{'search_default_completed': 1}</field>
+    </record>
+
+    <!-- Actions for Condemnation -->
+    <record id="action_hospital_condemnation_pending" model="ir.actions.act_window">
+        <field name="name">Pending Approval</field>
+        <field name="res_model">hospital.condemnation</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', 'in', ['draft', 'pending'])]</field>
+        <field name="context">{'search_default_pending': 1}</field>
+    </record>
+
+    <record id="action_hospital_condemnation_approved" model="ir.actions.act_window">
+        <field name="name">Approved Condemnation</field>
+        <field name="res_model">hospital.condemnation</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'approved')]</field>
+        <field name="context">{'search_default_approved': 1}</field>
+    </record>
+
+    <!-- Actions for Gate Pass -->
+    <record id="action_hospital_gate_pass_open" model="ir.actions.act_window">
+        <field name="name">Open Gate Passes</field>
+        <field name="res_model">hospital.gate.pass</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', 'in', ['draft', 'approved'])]</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <record id="action_hospital_gate_pass_pending_return" model="ir.actions.act_window">
+        <field name="name">Pending Return</field>
+        <field name="res_model">hospital.gate.pass</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'out'), ('return_expected', '=', True)]</field>
+        <field name="context">{'search_default_pending_return': 1}</field>
+    </record>
+
+    <!-- Actions for Incidents -->
+    <record id="action_hospital_incident_open" model="ir.actions.act_window">
+        <field name="name">Open Incidents</field>
+        <field name="res_model">hospital.incident</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', 'in', ['draft', 'open'])]</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <record id="action_hospital_incident_investigation" model="ir.actions.act_window">
+        <field name="name">Under Investigation</field>
+        <field name="res_model">hospital.incident</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'investigation')]</field>
+        <field name="context">{'search_default_investigation': 1}</field>
+    </record>
+
+    <!-- Actions for Internal Loans -->
+    <record id="action_hospital_internal_loan_active" model="ir.actions.act_window">
+        <field name="name">Active Loans</field>
+        <field name="res_model">hospital.internal.loan</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', 'in', ['approved', 'issued'])]</field>
+        <field name="context">{'search_default_active': 1}</field>
+    </record>
+
+    <record id="action_hospital_internal_loan_history" model="ir.actions.act_window">
+        <field name="name">Loan History</field>
+        <field name="res_model">hospital.internal.loan</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'returned')]</field>
+        <field name="context">{'search_default_returned': 1}</field>
+    </record>
+
+    <!-- Actions for Consumables & Accessories -->
+    <record id="action_hospital_consumables" model="ir.actions.act_window">
+        <field name="name">Consumables</field>
+        <field name="res_model">hospital.consumable</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add your first Consumable
+            </p>
+            <p>
+                Manage consumable items for medical equipment.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_hospital_accessories" model="ir.actions.act_window">
+        <field name="name">Accessories</field>
+        <field name="res_model">hospital.accessory</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add your first Accessory
+            </p>
+            <p>
+                Manage accessories for medical equipment.
+            </p>
+        </field>
+    </record>
+
+    <!-- Actions for Masters -->
+    <record id="action_hospital_equipment_category" model="ir.actions.act_window">
+        <field name="name">Equipment Categories</field>
+        <field name="res_model">hospital.equipment.category</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Equipment Category
+            </p>
+        </field>
+    </record>
+
+    <record id="action_hospital_equipment_type" model="ir.actions.act_window">
+        <field name="name">Equipment Types</field>
+        <field name="res_model">hospital.equipment.type</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Equipment Type
+            </p>
+        </field>
+    </record>
+
+    <record id="action_hospital_vendor" model="ir.actions.act_window">
+        <field name="name">Vendors</field>
+        <field name="res_model">hospital.vendor</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Vendor
+            </p>
+        </field>
+    </record>
+
+</odoo>

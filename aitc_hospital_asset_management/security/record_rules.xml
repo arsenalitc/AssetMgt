@@ -1,0 +1,489 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Equipment Access Rules -->
+
+        <!-- Admin: Full Access to All Equipment -->
+        <record id="maintenance_equipment_rule_admin" model="ir.rule">
+            <field name="name">Admin: All Equipment Access</field>
+            <field name="model_id" ref="model_maintenance_equipment"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_admin'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- Manager: Equipment by Branch -->
+        <record id="maintenance_equipment_rule_manager_branch" model="ir.rule">
+            <field name="name">Manager: Equipment by Branch</field>
+            <field name="model_id" ref="model_maintenance_equipment"/>
+            <field name="domain_force">['|', ('branch_id', '=', False), ('branch_id', 'in', user.branch_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_equipment_manager')),
+                                         (4, ref('group_bme_tool_manager')),
+                                         (4, ref('group_bme_imd_manager')),
+                                         (4, ref('group_bme_building_manager')),
+                                         (4, ref('group_bme_it_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Engineer: Equipment by Department -->
+        <record id="maintenance_equipment_rule_engineer_dept" model="ir.rule">
+            <field name="name">Engineer: Equipment by Department</field>
+            <field name="model_id" ref="model_maintenance_equipment"/>
+            <field name="domain_force">['|', ('department_id', '=', False), ('department_id', 'in', user.department_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_equipment_engineer')),
+                                         (4, ref('group_bme_tool_engineer')),
+                                         (4, ref('group_bme_imd_engineer')),
+                                         (4, ref('group_bme_building_engineer')),
+                                         (4, ref('group_bme_it_technician'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Basic User: Read Only Equipment by Department -->
+        <record id="maintenance_equipment_rule_user_dept" model="ir.rule">
+            <field name="name">User: Read Equipment by Department</field>
+            <field name="model_id" ref="model_maintenance_equipment"/>
+            <field name="domain_force">['|', ('department_id', '=', False), ('department_id', 'in', user.department_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_basic_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- HOD: Read Equipment by Department -->
+        <record id="maintenance_equipment_rule_hod" model="ir.rule">
+            <field name="name">HOD: Equipment by Department</field>
+            <field name="model_id" ref="model_maintenance_equipment"/>
+            <field name="domain_force">[('department_id', 'in', user.hod_department_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_department_hod'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Maintenance Request Access Rules -->
+
+        <!-- Admin: Full Access to All Requests -->
+        <record id="maintenance_request_rule_admin" model="ir.rule">
+            <field name="name">Admin: All Maintenance Requests</field>
+            <field name="model_id" ref="model_maintenance_request"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_admin'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- Equipment Manager: Equipment Type Requests -->
+        <record id="maintenance_request_rule_equipment_manager" model="ir.rule">
+            <field name="name">Equipment Manager: Equipment Requests</field>
+            <field name="model_id" ref="model_maintenance_request"/>
+            <field name="domain_force">['|',
+                ('maintenance_type_id.name', 'in', ['Breakdown Maintenance', 'Preventive Maintenance', 'Corrective Maintenance']),
+                ('equipment_id.maintenance_team_id.name', 'ilike', 'equipment')]</field>
+            <field name="groups" eval="[(4, ref('group_bme_equipment_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Tool Manager: Tool/Instrument Requests -->
+        <record id="maintenance_request_rule_tool_manager" model="ir.rule">
+            <field name="name">Tool Manager: Tool Requests</field>
+            <field name="model_id" ref="model_maintenance_request"/>
+            <field name="domain_force">[('equipment_id.maintenance_team_id.name', 'ilike', 'tool')]</field>
+            <field name="groups" eval="[(4, ref('group_bme_tool_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- IMD Manager: Calibration Requests -->
+        <record id="maintenance_request_rule_imd_manager" model="ir.rule">
+            <field name="name">IMD Manager: Calibration Requests</field>
+            <field name="model_id" ref="model_maintenance_request"/>
+            <field name="domain_force">['|',
+                ('maintenance_type_id.name', 'in', ['Calibration', 'Performance Testing']),
+                ('equipment_id.maintenance_team_id.name', 'ilike', 'calibration')]</field>
+            <field name="groups" eval="[(4, ref('group_bme_imd_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Building Manager: Building Maintenance Requests -->
+        <record id="maintenance_request_rule_building_manager" model="ir.rule">
+            <field name="name">Building Manager: Building Requests</field>
+            <field name="model_id" ref="model_maintenance_request"/>
+            <field name="domain_force">[('equipment_id.maintenance_team_id.name', 'ilike', 'building')]</field>
+            <field name="groups" eval="[(4, ref('group_bme_building_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- IT Manager: IT Asset Requests -->
+        <record id="maintenance_request_rule_it_manager" model="ir.rule">
+            <field name="name">IT Manager: IT Asset Requests</field>
+            <field name="model_id" ref="model_maintenance_request"/>
+            <field name="domain_force">[('equipment_id.maintenance_team_id.name', 'ilike', 'IT')]</field>
+            <field name="groups" eval="[(4, ref('group_bme_it_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Engineer: Requests by Team Assignment -->
+        <record id="maintenance_request_rule_engineer" model="ir.rule">
+            <field name="name">Engineer: Assigned Requests</field>
+            <field name="model_id" ref="model_maintenance_request"/>
+            <field name="domain_force">['|', ('owner_user_id', '=', user.id), ('technician_user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_equipment_engineer')),
+                                         (4, ref('group_bme_tool_engineer')),
+                                         (4, ref('group_bme_imd_engineer')),
+                                         (4, ref('group_bme_building_engineer')),
+                                         (4, ref('group_bme_it_technician'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Basic User: Own Requests -->
+        <record id="maintenance_request_rule_user_own" model="ir.rule">
+            <field name="name">User: Own Requests</field>
+            <field name="model_id" ref="model_maintenance_request"/>
+            <field name="domain_force">[('request_user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_basic_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Contract Access Rules -->
+
+        <!-- Admin: Full Access to All Contracts -->
+        <record id="asset_contract_rule_admin" model="ir.rule">
+            <field name="name">Admin: All Contracts</field>
+            <field name="model_id" ref="model_asset_contract"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_admin'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- Contract Manager: All Contracts -->
+        <record id="asset_contract_rule_manager" model="ir.rule">
+            <field name="name">Contract Manager: All Contracts</field>
+            <field name="model_id" ref="model_asset_contract"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_contract_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Equipment Manager: Contracts for Their Equipment -->
+        <record id="asset_contract_rule_eq_manager" model="ir.rule">
+            <field name="name">Equipment Manager: Equipment Contracts</field>
+            <field name="model_id" ref="model_asset_contract"/>
+            <field name="domain_force">['|', ('equipment_ids.branch_id', '=', False),
+                ('equipment_ids.branch_id', 'in', user.branch_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_equipment_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Basic User: Read Only Contracts -->
+        <record id="asset_contract_rule_user" model="ir.rule">
+            <field name="name">User: Read Only Contracts</field>
+            <field name="model_id" ref="model_asset_contract"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_basic_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Gate Pass Access Rules -->
+
+        <!-- Admin: Full Access to All Gate Passes -->
+        <record id="asset_gate_pass_rule_admin" model="ir.rule">
+            <field name="name">Admin: All Gate Passes</field>
+            <field name="model_id" ref="model_asset_gate_pass"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_admin'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- Security: All Gate Passes -->
+        <record id="asset_gate_pass_rule_security" model="ir.rule">
+            <field name="name">Security: All Gate Passes</field>
+            <field name="model_id" ref="model_asset_gate_pass"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_gate_pass_security'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Manager: Gate Passes by Branch -->
+        <record id="asset_gate_pass_rule_manager" model="ir.rule">
+            <field name="name">Manager: Gate Passes by Branch</field>
+            <field name="model_id" ref="model_asset_gate_pass"/>
+            <field name="domain_force">['|', ('branch_id', '=', False), ('branch_id', 'in', user.branch_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_equipment_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- User: Own Gate Passes -->
+        <record id="asset_gate_pass_rule_user" model="ir.rule">
+            <field name="name">User: Own Gate Passes</field>
+            <field name="model_id" ref="model_asset_gate_pass"/>
+            <field name="domain_force">['|', ('created_by', '=', user.id), ('technician_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_basic_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Condemnation Access Rules -->
+
+        <!-- Admin: Full Access to All Condemnations -->
+        <record id="asset_condemnation_rule_admin" model="ir.rule">
+            <field name="name">Admin: All Condemnations</field>
+            <field name="model_id" ref="model_asset_condemnation"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_admin'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- Condemnation Committee: All Condemnations -->
+        <record id="asset_condemnation_rule_committee" model="ir.rule">
+            <field name="name">Committee: All Condemnations</field>
+            <field name="model_id" ref="model_asset_condemnation"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_condemnation_committee'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Manager: Condemnations by Branch -->
+        <record id="asset_condemnation_rule_manager" model="ir.rule">
+            <field name="name">Manager: Condemnations by Branch</field>
+            <field name="model_id" ref="model_asset_condemnation"/>
+            <field name="domain_force">['|', ('equipment_id.branch_id', '=', False),
+                ('equipment_id.branch_id', 'in', user.branch_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_equipment_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- User: Read Only Condemnations -->
+        <record id="asset_condemnation_rule_user" model="ir.rule">
+            <field name="name">User: Read Only Condemnations</field>
+            <field name="model_id" ref="model_asset_condemnation"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_basic_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Incident Access Rules -->
+
+        <!-- Admin: Full Access to All Incidents -->
+        <record id="asset_incident_rule_admin" model="ir.rule">
+            <field name="name">Admin: All Incidents</field>
+            <field name="model_id" ref="model_asset_incident"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_admin'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- Quality Manager: All Incidents -->
+        <record id="asset_incident_rule_quality" model="ir.rule">
+            <field name="name">Quality Manager: All Incidents</field>
+            <field name="model_id" ref="model_asset_incident"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_quality_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Manager: Incidents by Branch -->
+        <record id="asset_incident_rule_manager" model="ir.rule">
+            <field name="name">Manager: Incidents by Branch</field>
+            <field name="model_id" ref="model_asset_incident"/>
+            <field name="domain_force">['|', ('equipment_id.branch_id', '=', False),
+                ('equipment_id.branch_id', 'in', user.branch_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_equipment_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- User: All Incidents (can report) -->
+        <record id="asset_incident_rule_user" model="ir.rule">
+            <field name="name">User: All Incidents</field>
+            <field name="model_id" ref="model_asset_incident"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_basic_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Handover Access Rules -->
+
+        <!-- Admin: Full Access to All Handovers -->
+        <record id="asset_handover_rule_admin" model="ir.rule">
+            <field name="name">Admin: All Handovers</field>
+            <field name="model_id" ref="model_asset_handover"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_admin'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- Manager: Handovers by Branch -->
+        <record id="asset_handover_rule_manager" model="ir.rule">
+            <field name="name">Manager: Handovers by Branch</field>
+            <field name="model_id" ref="model_asset_handover"/>
+            <field name="domain_force">['|', ('equipment_id.branch_id', '=', False),
+                ('equipment_id.branch_id', 'in', user.branch_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_equipment_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Engineer: Handovers by Department -->
+        <record id="asset_handover_rule_engineer" model="ir.rule">
+            <field name="name">Engineer: Handovers by Department</field>
+            <field name="model_id" ref="model_asset_handover"/>
+            <field name="domain_force">['|', ('equipment_id.department_id', '=', False),
+                ('equipment_id.department_id', 'in', user.department_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_equipment_engineer'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- User: Read Only Handovers -->
+        <record id="asset_handover_rule_user" model="ir.rule">
+            <field name="name">User: Read Only Handovers</field>
+            <field name="model_id" ref="model_asset_handover"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_basic_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Loan Access Rules -->
+
+        <!-- Admin: Full Access to All Loans -->
+        <record id="asset_loan_rule_admin" model="ir.rule">
+            <field name="name">Admin: All Loans</field>
+            <field name="model_id" ref="model_asset_loan"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_admin'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- Manager: Loans by Branch -->
+        <record id="asset_loan_rule_manager" model="ir.rule">
+            <field name="name">Manager: Loans by Branch</field>
+            <field name="model_id" ref="model_asset_loan"/>
+            <field name="domain_force">['|', ('equipment_id.branch_id', '=', False),
+                ('equipment_id.branch_id', 'in', user.branch_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_equipment_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Engineer: Loans by Department -->
+        <record id="asset_loan_rule_engineer" model="ir.rule">
+            <field name="name">Engineer: Loans by Department</field>
+            <field name="model_id" ref="model_asset_loan"/>
+            <field name="domain_force">['|', ('equipment_id.department_id', '=', False),
+                ('equipment_id.department_id', 'in', user.department_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_equipment_engineer'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- User: Read Only Loans -->
+        <record id="asset_loan_rule_user" model="ir.rule">
+            <field name="name">User: Read Only Loans</field>
+            <field name="model_id" ref="model_asset_loan"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_bme_basic_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

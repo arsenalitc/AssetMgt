@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- ========================================
+         MAINTENANCE DASHBOARD VIEWS
+         ======================================== -->
+
+    <!-- Kanban View for Dashboard Tiles -->
+    <record id="view_maintenance_dashboard_tile_kanban" model="ir.ui.view">
+        <field name="name">maintenance.dashboard.tile.kanban</field>
+        <field name="model">maintenance.dashboard.tile</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_dashboard o_maintenance_dashboard" create="false" sample="1">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="value"/>
+                <field name="value_display"/>
+                <field name="sub_value"/>
+                <field name="icon"/>
+                <field name="color"/>
+                <field name="tile_type"/>
+                <field name="sequence"/>
+                <templates>
+                    <t t-name="card">
+                        <div t-attf-class="o_kanban_card_header o_kanban_primary_bottom oe_kanban_color_#{record.color.raw_value}">
+                            <div class="o_kanban_card_header_title">
+                                <div class="o_primary">
+                                    <a type="object" name="action_open_details" class="o_kanban_record_title">
+                                        <field name="name"/>
+                                    </a>
+                                </div>
+                                <div class="o_secondary">
+                                    <t t-esc="record.sub_value.raw_value"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="container o_kanban_card_content">
+                            <div class="row">
+                                <div class="col-6">
+                                    <button type="object" name="action_open_details" class="btn btn-link o_dashboard_tile_button">
+                                        <i t-attf-class="#{record.icon.raw_value} fa-3x o_dashboard_tile_icon" t-att-style="'color: ' + (record.color.raw_value == 1 ? '#dc3545' : record.color.raw_value == 9 ? '#fd7e14' : record.color.raw_value == 8 ? '#ffc107' : record.color.raw_value == 10 ? '#28a745' : record.color.raw_value == 3 ? '#17a2b8' : record.color.raw_value == 4 ? '#007bff' : '#6c757d')"/>
+                                    </button>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <div class="o_dashboard_tile_value">
+                                        <t t-esc="record.value_display.raw_value"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="container o_kanban_card_manage_pane dropdown-menu" role="menu">
+                            <div class="row">
+                                <div class="col-6 o_kanban_card_manage_section o_kanban_manage_view">
+                                    <h5 role="menuitem" class="o_kanban_card_manage_title">
+                                        <span>View</span>
+                                    </h5>
+                                    <div role="menuitem">
+                                        <a type="object" name="action_open_details">Details</a>
+                                    </div>
+                                </div>
+                                <div class="col-6 o_kanban_card_manage_section o_kanban_manage_new">
+                                    <h5 role="menuitem" class="o_kanban_card_manage_title">
+                                        <span>Settings</span>
+                                    </h5>
+                                    <div role="menuitem">
+                                        <a type="edit">Configure Tile</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Form View for Tile Configuration -->
+    <record id="view_maintenance_dashboard_tile_form" model="ir.ui.view">
+        <field name="name">maintenance.dashboard.tile.form</field>
+        <field name="model">maintenance.dashboard.tile</field>
+        <field name="arch" type="xml">
+            <form string="Dashboard Tile Configuration">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_details" type="object"
+                                class="oe_stat_button" icon="fa-line-chart">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">View Data</span>
+                            </div>
+                        </button>
+                    </div>
+                    <group>
+                        <group name="tile_basic" string="Tile Configuration">
+                            <field name="name"/>
+                            <field name="tile_type" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                        <group name="tile_display" string="Display Settings">
+                            <field name="icon" placeholder="e.g., fa fa-wrench"/>
+                            <field name="color" widget="color_picker"/>
+                        </group>
+                    </group>
+                    <group string="Filters (Optional - Leave empty for all)">
+                        <group>
+                            <field name="branch_id" options="{'no_create': True}"/>
+                            <field name="department_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="equip_type_filter"/>
+                        </group>
+                    </group>
+                    <group string="Drill-Down Action (Optional)">
+                        <field name="action_id" options="{'no_create': True}"/>
+                    </group>
+                    <group string="Current Values (Read-Only)">
+                        <group>
+                            <field name="value" readonly="1"/>
+                            <field name="value_display" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="sub_value" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <div class="alert alert-info" role="alert">
+                            <strong>Tile Configuration Help:</strong>
+                            <ul>
+                                <li><strong>Tile Type:</strong> Select the KPI metric to display</li>
+                                <li><strong>Icon:</strong> FontAwesome icon class (e.g., fa fa-wrench, fa fa-heartbeat)</li>
+                                <li><strong>Color:</strong> Tile color code: 1=Red, 9=Orange, 8=Yellow, 10=Green, 3=Cyan, 4=Blue, 0=Gray</li>
+                                <li><strong>Filters:</strong> Optionally filter data by branch, department, or equipment type</li>
+                                <li><strong>Drill-Down:</strong> Optionally configure custom action when tile is clicked</li>
+                            </ul>
+                        </div>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_maintenance_dashboard_tile_tree" model="ir.ui.view">
+        <field name="name">maintenance.dashboard.tile.tree</field>
+        <field name="model">maintenance.dashboard.tile</field>
+        <field name="arch" type="xml">
+            <list string="Dashboard Tiles" sample="1" multi_edit="1">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="tile_type"/>
+                <field name="value_display" readonly="1"/>
+                <field name="sub_value" readonly="1" optional="show"/>
+                <field name="branch_id" optional="hide"/>
+                <field name="department_id" optional="hide"/>
+                <field name="equip_type_filter" optional="hide"/>
+                <field name="icon" optional="hide"/>
+                <field name="color" optional="hide"/>
+                <field name="active" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_maintenance_dashboard_tile_search" model="ir.ui.view">
+        <field name="name">maintenance.dashboard.tile.search</field>
+        <field name="model">maintenance.dashboard.tile</field>
+        <field name="arch" type="xml">
+            <search string="Search Dashboard Tiles">
+                <field name="name" string="Tile Name" filter_domain="[('name', 'ilike', self)]"/>
+                <field name="tile_type"/>
+                <field name="branch_id"/>
+                <field name="department_id"/>
+
+                <separator/>
+                <filter string="Active Tiles" name="filter_active" domain="[('active', '=', True)]"/>
+                <filter string="Inactive Tiles" name="filter_inactive" domain="[('active', '=', False)]"/>
+
+                <separator/>
+                <filter string="Ticket Overview" name="filter_ticket_overview"
+                        domain="[('tile_type', 'in', ['open_tickets', 'closed_today', 'closed_this_month', 'total_tickets_all', 'total_open_tickets'])]"/>
+                <filter string="Breakdowns" name="filter_breakdowns"
+                        domain="[('tile_type', 'in', ['breakdowns_today', 'breakdowns_this_month', 'ytd_breakdowns', 'equipment_breakdown', 'tool_breakdown', 'breakdown_count', 'breakdown_open', 'breakdown_closed', 'bd_hours_closed'])]"/>
+                <filter string="Preventive Maintenance" name="filter_pm"
+                        domain="[('tile_type', 'in', ['preventive_scheduled', 'pm_scheduled', 'pm_overdue', 'pm_machine_count', 'pm_wo_count', 'pm_completion_rate'])]"/>
+                <filter string="MTBF/MTTR Metrics" name="filter_mtbf_mttr"
+                        domain="[('tile_type', 'in', ['avg_mttr', 'mtbf_equipment', 'mttr_equipment', 'mtbf_tools', 'mttr_tools', 'mtbf_imd', 'mttr_imd', 'mtbf_building', 'mttr_building', 'mtbf_it', 'mttr_it'])]"/>
+                <filter string="Calibration" name="filter_calibration"
+                        domain="[('tile_type', 'in', ['calibration_due', 'calibration_overdue', 'calibration_completed'])]"/>
+                <filter string="Contract &amp; Warranty" name="filter_contract"
+                        domain="[('tile_type', 'in', ['contracts_expiring', 'warranty_expiring', 'amc_count', 'under_warranty', 'under_amc', 'under_cmc'])]"/>
+                <filter string="Incidents &amp; Gate Pass" name="filter_incidents"
+                        domain="[('tile_type', 'in', ['gate_pass_pending', 'gate_pass_approved', 'incidents_open', 'incidents_closed_month'])]"/>
+
+                <separator/>
+                <filter string="Branch Filtered" name="filter_has_branch" domain="[('branch_id', '!=', False)]"/>
+                <filter string="Department Filtered" name="filter_has_department" domain="[('department_id', '!=', False)]"/>
+                <filter string="Equipment Type Filtered" name="filter_has_type" domain="[('equip_type_filter', '!=', False)]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Tile Type" name="group_tile_type" context="{'group_by': 'tile_type'}"/>
+                    <filter string="Branch" name="group_branch" context="{'group_by': 'branch_id'}"/>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Equipment Type" name="group_equip_type" context="{'group_by': 'equip_type_filter'}"/>
+                    <filter string="Color" name="group_color" context="{'group_by': 'color'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action for Dashboard -->
+    <record id="action_maintenance_dashboard" model="ir.actions.act_window">
+        <field name="name">BME Dashboard</field>
+        <field name="res_model">maintenance.dashboard.tile</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Configure your BME Dashboard
+            </p>
+            <p>
+                Create and customize dashboard tiles to track key performance indicators for hospital biomedical engineering.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action for Dashboard Configuration -->
+    <record id="action_maintenance_dashboard_config" model="ir.actions.act_window">
+        <field name="name">Dashboard Configuration</field>
+        <field name="res_model">maintenance.dashboard.tile</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Dashboard Tile
+            </p>
+            <p>
+                Dashboard tiles display key metrics and KPIs for biomedical engineering management.
+                You can filter tiles by branch, department, or equipment type.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Items -->
+    <menuitem id="menu_maintenance_dashboard"
+              name="BME Dashboard"
+              parent="menu_dashboard"
+              action="action_maintenance_dashboard"
+              sequence="10"/>
+
+    <menuitem id="menu_maintenance_dashboard_config"
+              name="Dashboard Configuration"
+              parent="menu_configuration_root"
+              action="action_maintenance_dashboard_config"
+              sequence="25"/>
+
+</odoo>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Cancel Reason Wizard Form View -->
+        <record id="view_maintenance_request_cancel_wizard_form" model="ir.ui.view">
+            <field name="name">maintenance.request.cancel.wizard.form</field>
+            <field name="model">maintenance.request.cancel.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Cancel Work Order">
+                    <group>
+                        <field name="reason" placeholder="Enter the reason for cancelling this work order..." />
+                    </group>
+                    <footer>
+                        <button string="Confirm Cancel" name="action_confirm_cancel" type="object" class="btn-primary" data-hotkey="q"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="z"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- Cancel Reason Wizard Action -->
+        <record id="action_maintenance_request_cancel_wizard" model="ir.actions.act_window">
+            <field name="name">Cancel Work Order</field>
+            <field name="res_model">maintenance.request.cancel.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="binding_model_id" ref="maintenance.model_maintenance_request"/>
+            <field name="binding_view_types">form</field>
+        </record>
+
+    </data>
+</odoo>

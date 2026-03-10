@@ -1,0 +1,498 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ========================================
+         ASSET HANDOVER VIEWS
+         ======================================== -->
+
+    <!-- Form View -->
+    <record id="view_asset_handover_form" model="ir.ui.view">
+        <field name="name">asset.handover.form</field>
+        <field name="model">asset.handover</field>
+        <field name="arch" type="xml">
+            <form string="Asset Handover">
+                <header>
+                    <!-- Workflow Buttons -->
+                    <button name="action_submit" type="object" string="Submit"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_bme_acknowledge" type="object"
+                            string="BME Acknowledge"
+                            class="btn-primary"
+                            invisible="state != 'pending_bme'"/>
+                    <button name="action_user_acknowledge" type="object"
+                            string="End User Acknowledge"
+                            class="btn-primary"
+                            invisible="state != 'pending_user'"/>
+                    <button name="action_hod_acknowledge" type="object"
+                            string="HOD Acknowledge"
+                            class="btn-success"
+                            invisible="state != 'pending_hod'"/>
+                    <button name="action_reset_to_draft" type="object"
+                            string="Reset to Draft"
+                            invisible="state in ['draft', 'completed']"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pending_bme,pending_user,pending_hod,completed"/>
+                </header>
+
+                <sheet>
+                    <!-- Title -->
+                    <div class="oe_title">
+                        <label for="name" string="Handover Reference"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <!-- Equipment Information Section -->
+                    <group name="equipment_info" string="Equipment Information">
+                        <group>
+                            <field name="equipment_id"
+                                   readonly="state != 'draft'"
+                                   options="{'no_create': True, 'no_open': True}"/>
+                            <field name="asset_name" readonly="1"/>
+                            <field name="asset_classification" readonly="1"/>
+                            <field name="make" readonly="1"/>
+                            <field name="model" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="serial_no" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="mrp" readonly="1" widget="monetary"/>
+                            <field name="purchase_cost" readonly="1" widget="monetary"/>
+                            <field name="vendor_id" readonly="1"/>
+                            <field name="installation_request_id"
+                                   readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                        </group>
+                    </group>
+
+                    <!-- Location Section -->
+                    <group name="location_info" string="Installation Location">
+                        <group>
+                            <field name="handover_date"
+                                   readonly="state not in ['draft']"/>
+                            <field name="branch_id"
+                                   readonly="state not in ['draft']"
+                                   options="{'no_create_edit': True}"/>
+                            <field name="block_id"
+                                   readonly="state not in ['draft']"
+                                   options="{'no_create_edit': True}"/>
+                            <field name="floor_id"
+                                   readonly="state not in ['draft']"
+                                   options="{'no_create_edit': True}"/>
+                        </group>
+                        <group>
+                            <field name="department_id"
+                                   readonly="state not in ['draft']"
+                                   options="{'no_create_edit': True}"/>
+                            <field name="location_id"
+                                   readonly="state not in ['draft']"
+                                   options="{'no_create_edit': True}"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- Accessories Tab -->
+                        <page string="Accessories" name="accessories">
+                            <field name="accessory_ids"
+                                   readonly="state not in ['draft', 'pending_bme']">
+                                <tree string="Accessories" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name" required="1"/>
+                                    <field name="quantity"/>
+                                    <field name="serial_no"/>
+                                    <field name="remarks"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="accessory_count" string="Total Accessories"/>
+                            </group>
+                        </page>
+
+                        <!-- Probes Tab -->
+                        <page string="Probes" name="probes">
+                            <field name="probe_ids"
+                                   readonly="state not in ['draft', 'pending_bme']">
+                                <tree string="Probes" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name" required="1"/>
+                                    <field name="quantity"/>
+                                    <field name="serial_no"/>
+                                    <field name="remarks"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="probe_count" string="Total Probes"/>
+                            </group>
+                        </page>
+
+                        <!-- Consumables Tab -->
+                        <page string="Consumables" name="consumables">
+                            <field name="consumable_ids"
+                                   readonly="state not in ['draft', 'pending_bme']">
+                                <tree string="Consumables" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name" required="1"/>
+                                    <field name="quantity"/>
+                                    <field name="remarks"
+                                           placeholder="Expiry date, batch number, etc."/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="consumable_count" string="Total Consumables"/>
+                            </group>
+                        </page>
+
+                        <!-- Warranty & Contract Tab -->
+                        <page string="Warranty &amp; Contract" name="warranty_contract">
+                            <group name="warranty_info" string="Warranty Information">
+                                <group>
+                                    <field name="warranty_start_date"
+                                           readonly="state not in ['draft', 'pending_bme']"/>
+                                    <field name="warranty_end_date"
+                                           readonly="state not in ['draft', 'pending_bme']"/>
+                                </group>
+                                <group>
+                                    <field name="warranty_duration" readonly="1"/>
+                                </group>
+                            </group>
+                            <group name="contract_info" string="Maintenance Contract">
+                                <group>
+                                    <field name="contract_type"
+                                           readonly="state not in ['draft', 'pending_bme']"/>
+                                    <field name="contract_start_date"
+                                           readonly="state not in ['draft', 'pending_bme']"/>
+                                </group>
+                                <group>
+                                    <field name="contract_end_date"
+                                           readonly="state not in ['draft', 'pending_bme']"/>
+                                    <field name="contract_duration" readonly="1"/>
+                                </group>
+                            </group>
+                            <group name="schedule_info" string="Maintenance Schedules">
+                                <group>
+                                    <field name="pms_schedule"
+                                           readonly="state not in ['draft', 'pending_bme']"
+                                           placeholder="Enter PMS schedule details..."/>
+                                </group>
+                                <group>
+                                    <field name="calibration_schedule"
+                                           readonly="state not in ['draft', 'pending_bme']"
+                                           placeholder="Enter calibration schedule for IMD/IMTE equipment..."/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- Acknowledgement Tab -->
+                        <page string="Acknowledgements" name="acknowledgements">
+                            <!-- BME Manager Acknowledgement -->
+                            <group name="bme_acknowledgement" string="BME Manager Acknowledgement">
+                                <group>
+                                    <field name="bme_manager_id"
+                                           readonly="state not in ['draft']"
+                                           options="{'no_create': True}"/>
+                                    <field name="bme_acknowledged" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="bme_ack_date" readonly="1"
+                                           invisible="not bme_acknowledged"/>
+                                </group>
+                                <group colspan="2">
+                                    <field name="bme_remarks"
+                                           readonly="state not in ['pending_bme']"
+                                           placeholder="Enter BME remarks..."/>
+                                </group>
+                            </group>
+
+                            <separator/>
+
+                            <!-- End User Acknowledgement -->
+                            <group name="end_user_acknowledgement" string="End User Acknowledgement">
+                                <group>
+                                    <field name="end_user_id"
+                                           readonly="state not in ['draft', 'pending_bme']"
+                                           options="{'no_create': True}"/>
+                                    <field name="end_user_acknowledged" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="end_user_ack_date" readonly="1"
+                                           invisible="not end_user_acknowledged"/>
+                                </group>
+                                <group colspan="2">
+                                    <field name="end_user_remarks"
+                                           readonly="state not in ['pending_user']"
+                                           placeholder="Enter end user remarks..."/>
+                                </group>
+                            </group>
+
+                            <separator/>
+
+                            <!-- HOD Acknowledgement -->
+                            <group name="hod_acknowledgement" string="HOD Acknowledgement">
+                                <group>
+                                    <field name="hod_id"
+                                           readonly="state not in ['draft', 'pending_bme', 'pending_user']"
+                                           options="{'no_create': True}"/>
+                                    <field name="hod_acknowledged" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="hod_ack_date" readonly="1"
+                                           invisible="not hod_acknowledged"/>
+                                </group>
+                                <group colspan="2">
+                                    <field name="hod_remarks"
+                                           readonly="state not in ['pending_hod']"
+                                           placeholder="Enter HOD remarks..."/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- Additional Notes Tab -->
+                        <page string="Additional Notes" name="notes">
+                            <field name="notes" nolabel="1"
+                                   readonly="state == 'completed'"
+                                   placeholder="Enter any additional notes or instructions..."/>
+                        </page>
+                    </notebook>
+
+                    <!-- Other Fields -->
+                    <group name="other_info" string="Other Information">
+                        <field name="company_id" groups="base.group_multi_company"
+                               readonly="state != 'draft'"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                </sheet>
+
+                <!-- Chatter -->
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_asset_handover_tree" model="ir.ui.view">
+        <field name="name">asset.handover.tree</field>
+        <field name="model">asset.handover</field>
+        <field name="arch" type="xml">
+            <tree string="Asset Handovers"
+                  decoration-info="state == 'draft'"
+                  decoration-warning="state in ['pending_bme', 'pending_user', 'pending_hod']"
+                  decoration-success="state == 'completed'"
+                  multi_edit="1">
+                <field name="name"/>
+                <field name="handover_date"/>
+                <field name="equipment_id"/>
+                <field name="asset_name"/>
+                <field name="make" optional="show"/>
+                <field name="model" optional="show"/>
+                <field name="serial_no" optional="show"/>
+                <field name="department_id"/>
+                <field name="branch_id" optional="hide"/>
+                <field name="bme_acknowledged" optional="hide"/>
+                <field name="end_user_acknowledged" optional="hide"/>
+                <field name="hod_acknowledged" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state in ['pending_bme', 'pending_user', 'pending_hod']"
+                       decoration-success="state == 'completed'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="view_asset_handover_kanban" model="ir.ui.view">
+        <field name="name">asset.handover.kanban</field>
+        <field name="model">asset.handover</field>
+        <field name="arch" type="xml">
+            <kanban string="Asset Handovers" class="o_kanban_mobile"
+                    default_group_by="state">
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="asset_name"/>
+                <field name="make"/>
+                <field name="model"/>
+                <field name="handover_date"/>
+                <field name="department_id"/>
+                <field name="state"/>
+                <field name="bme_acknowledged"/>
+                <field name="end_user_acknowledged"/>
+                <field name="hod_acknowledged"/>
+                <field name="accessory_count"/>
+                <field name="probe_count"/>
+                <field name="consumable_count"/>
+                <progressbar field="state"
+                             colors='{"draft": "secondary", "pending_bme": "warning", "pending_user": "info", "pending_hod": "primary", "completed": "success"}'/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <field name="name"/>
+                                    </strong>
+                                    <div class="o_kanban_record_subtitle text-muted">
+                                        <field name="asset_name"/>
+                                    </div>
+                                </div>
+                                <div class="o_dropdown_kanban dropdown">
+                                    <a class="dropdown-toggle o-no-caret btn" role="button"
+                                       data-bs-toggle="dropdown" href="#" aria-label="Dropdown menu"
+                                       title="Dropdown menu">
+                                        <span class="fa fa-ellipsis-v"/>
+                                    </a>
+                                    <div class="dropdown-menu" role="menu">
+                                        <a role="menuitem" type="edit" class="dropdown-item">Edit</a>
+                                        <a role="menuitem" type="delete" class="dropdown-item">Delete</a>
+                                        <t t-if="record.state.raw_value == 'draft'">
+                                            <a role="menuitem" type="object" name="action_submit"
+                                               class="dropdown-item">Submit</a>
+                                        </t>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <div>
+                                    <strong><field name="equipment_id"/></strong>
+                                </div>
+                                <div class="text-muted">
+                                    <span t-if="record.make.raw_value">
+                                        <field name="make"/> - <field name="model"/>
+                                    </span>
+                                </div>
+                                <div class="mt-2">
+                                    <i class="fa fa-building-o"/> <field name="department_id"/>
+                                </div>
+                                <div class="mt-1">
+                                    <i class="fa fa-calendar"/> <field name="handover_date"/>
+                                </div>
+                                <div class="mt-2">
+                                    <span class="badge text-bg-secondary" t-if="record.accessory_count.raw_value">
+                                        <i class="fa fa-puzzle-piece"/> <field name="accessory_count"/> Accessories
+                                    </span>
+                                    <span class="badge text-bg-secondary ms-1" t-if="record.probe_count.raw_value">
+                                        <i class="fa fa-stethoscope"/> <field name="probe_count"/> Probes
+                                    </span>
+                                    <span class="badge text-bg-secondary ms-1" t-if="record.consumable_count.raw_value">
+                                        <i class="fa fa-flask"/> <field name="consumable_count"/> Consumables
+                                    </span>
+                                </div>
+                                <div class="mt-2">
+                                    <span class="badge text-bg-success" t-if="record.bme_acknowledged.raw_value">
+                                        <i class="fa fa-check"/> BME
+                                    </span>
+                                    <span class="badge text-bg-success ms-1" t-if="record.end_user_acknowledged.raw_value">
+                                        <i class="fa fa-check"/> End User
+                                    </span>
+                                    <span class="badge text-bg-success ms-1" t-if="record.hod_acknowledged.raw_value">
+                                        <i class="fa fa-check"/> HOD
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left">
+                                    <field name="state" widget="badge"
+                                           decoration-info="state == 'draft'"
+                                           decoration-warning="state in ['pending_bme', 'pending_user', 'pending_hod']"
+                                           decoration-success="state == 'completed'"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_asset_handover_search" model="ir.ui.view">
+        <field name="name">asset.handover.search</field>
+        <field name="model">asset.handover</field>
+        <field name="arch" type="xml">
+            <search string="Search Handovers">
+                <field name="name" string="Handover"
+                       filter_domain="['|', ('name', 'ilike', self), ('asset_name', 'ilike', self)]"/>
+                <field name="equipment_id"/>
+                <field name="asset_name"/>
+                <field name="department_id"/>
+                <field name="branch_id"/>
+                <field name="make"/>
+                <field name="model"/>
+                <field name="serial_no"/>
+                <separator/>
+                <filter name="filter_draft" string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_pending_bme" string="Pending BME"
+                        domain="[('state', '=', 'pending_bme')]"/>
+                <filter name="filter_pending_user" string="Pending End User"
+                        domain="[('state', '=', 'pending_user')]"/>
+                <filter name="filter_pending_hod" string="Pending HOD"
+                        domain="[('state', '=', 'pending_hod')]"/>
+                <filter name="filter_completed" string="Completed"
+                        domain="[('state', '=', 'completed')]"/>
+                <separator/>
+                <filter name="filter_pending" string="All Pending"
+                        domain="[('state', 'in', ['pending_bme', 'pending_user', 'pending_hod'])]"/>
+                <separator/>
+                <filter name="filter_my_handovers" string="My Handovers"
+                        domain="['|', '|', ('bme_manager_id', '=', uid), ('end_user_id', '=', uid), ('hod_id', '=', uid)]"/>
+                <separator/>
+                <filter name="filter_this_month" string="This Month"
+                        domain="[('handover_date', '&gt;=', (context_today() - relativedelta(day=1)).strftime('%Y-%m-%d')),
+                                 ('handover_date', '&lt;=', (context_today() + relativedelta(day=31)).strftime('%Y-%m-%d'))]"/>
+                <filter name="filter_this_year" string="This Year"
+                        domain="[('handover_date', '&gt;=', (context_today() - relativedelta(month=1, day=1)).strftime('%Y-%m-%d')),
+                                 ('handover_date', '&lt;=', (context_today() + relativedelta(month=12, day=31)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="filter_my_company" string="My Company"
+                        domain="[('company_id', '=', company_id)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_equipment" string="Equipment"
+                            context="{'group_by': 'equipment_id'}"/>
+                    <filter name="group_department" string="Department"
+                            context="{'group_by': 'department_id'}"/>
+                    <filter name="group_branch" string="Branch"
+                            context="{'group_by': 'branch_id'}"/>
+                    <filter name="group_handover_date" string="Handover Date"
+                            context="{'group_by': 'handover_date:month'}"/>
+                    <filter name="group_bme_manager" string="BME Manager"
+                            context="{'group_by': 'bme_manager_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_asset_handover" model="ir.actions.act_window">
+        <field name="name">Asset Handovers</field>
+        <field name="res_model">asset.handover</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="search_view_id" ref="view_asset_handover_search"/>
+        <field name="context">{
+            'search_default_filter_pending': 1,
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Asset Handover
+            </p>
+            <p>
+                Record equipment handover with accessories, probes, and consumables.
+                Manage acknowledgements from BME, End User, and HOD.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Items -->
+    <menuitem id="menu_asset_handover"
+              name="Handovers"
+              parent="aitc_hospital_asset_management.menu_asset_root"
+              sequence="40"
+              action="action_asset_handover"/>
+
+</odoo>
