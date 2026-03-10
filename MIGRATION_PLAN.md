@@ -1,19 +1,20 @@
-# Asset Management System - Odoo 19 Migration & Enhancement Plan
+# Hospital Asset Management System - Odoo 19 Migration & Enhancement Plan
 
 ## Executive Summary
 
-This document outlines the comprehensive plan to migrate the existing `mm_maintenance` module from **Odoo 17 Community** to **Odoo 19 Community**, while adding significant new functionality as specified in the FRS (Functional Requirements Specification).
+This document outlines the comprehensive plan to migrate the existing `mm_maintenance` module from **Odoo 17 Community** to **Odoo 19 Community**, while adding significant new functionality as specified in the FRS (Functional Requirements Specification) for **Hospital Biomedical Engineering (BME) Department** asset management.
 
 ### Current State (Odoo 17)
 - **Module**: mm_maintenance (Arsenal Plant Maintenance)
 - **Version**: 17.0.1.32
 - **Models**: 38 total (4 transactional, 1 staging, 9 master, 1 dashboard, 24 SQL analysis views)
 - **Production Data**: 26,000+ maintenance requests, 2,882 equipment records
-- **Asset Types**: Equipment, Tool, IMD, Building, IT
+- **Asset Types**: Medical Equipment, Tools, IMD (Inspection/Measurement/Diagnostic), Building, IT
 
 ### Target State (Odoo 19)
-- **New Module Name**: `aitc_asset_management`
+- **New Module Name**: `aitc_hospital_asset_management`
 - **Target Version**: 19.0.1.0
+- **Target Users**: BME Department, Hospital Management, Department HODs, Quality Department, Security
 - **Significant Feature Additions** (per FRS gap analysis)
 
 ---
@@ -25,7 +26,7 @@ Based on the FRS mapping, the following features need to be developed:
 ### 1.1 Fully Available (No Changes Required)
 | Feature | Existing Implementation |
 |---------|------------------------|
-| Equipment grouping & filtering | maintenance.equipment with division_id, plant_id, cell_id |
+| Equipment grouping & filtering | maintenance.equipment with department_id, branch_id, ward_id |
 | QR/Barcode scanning | qr_scan_many2one.js OWL widget |
 | Work order lifecycle | 7-stage workflow with role-based transitions |
 | Breakdown tracking | defect, break_down, break_reason, action_taken fields |
@@ -55,11 +56,11 @@ Based on the FRS mapping, the following features need to be developed:
 | **Gate Pass Module** | External repair tracking with security check-in/check-out | MEDIUM |
 | **Incident Reporting** | Adverse event module with Quality dept integration | MEDIUM |
 | **Internal Loan** | Department-to-department asset transfer tracking | MEDIUM |
-| **Stores/Inventory** | BME sub-stores management with central pharmacy integration | MEDIUM |
+| **BME Stores/Inventory** | BME sub-stores management with Central Pharmacy integration | MEDIUM |
 | **Bill Submission** | Accounts department integration for contract billing | LOW |
-| **Procurement Integration** | CAPEX indent workflow with approvals | LOW |
+| **Procurement Integration** | CAPEX equipment indent workflow with approvals | LOW |
 | **SMS Notifications** | SMS gateway integration (SMS Country) | LOW |
-| **Statutory Compliance** | AERB/PNDT regulatory tracking | LOW |
+| **Statutory Compliance** | AERB (Radiology), PNDT (Ultrasound/Echo), Blood Bank licensing | LOW |
 
 ---
 
@@ -116,7 +117,7 @@ import { registry } from "@web/core/registry";
 ### 3.1 Module Organization
 
 ```
-aitc_asset_management/
+aitc_hospital_asset_management/
 ├── __init__.py
 ├── __manifest__.py
 ├── controllers/
@@ -134,9 +135,9 @@ aitc_asset_management/
 │   ├── asset_condemnation.py       # NEW: Condemnation workflow
 │   ├── asset_gate_pass.py          # NEW: Gate pass tracking
 │   ├── asset_incident.py           # NEW: Incident reporting
-│   ├── asset_loan.py               # NEW: Internal loan
-│   ├── asset_stores.py             # NEW: BME stores
-│   ├── maintenance_request.py      # Enhanced work orders
+│   ├── asset_loan.py               # NEW: Internal loan (Dept to Dept)
+│   ├── asset_bme_stores.py         # NEW: BME sub-stores inventory
+│   ├── maintenance_request.py      # Enhanced work orders (BME tickets)
 │   ├── maintenance_analysis.py     # SQL analysis views
 │   ├── maintenance_dashboard.py    # KPI dashboard
 │   └── master.py                   # Master data models
@@ -164,8 +165,8 @@ aitc_asset_management/
 │   ├── gate_pass_views.xml
 │   ├── incident_views.xml
 │   ├── loan_views.xml
-│   ├── stores_views.xml
-│   ├── work_order_views.xml
+│   ├── bme_stores_views.xml
+│   ├── work_order_views.xml        # BME work orders/tickets
 │   ├── dashboard_views.xml
 │   ├── analysis_views.xml
 │   └── menu_views.xml
@@ -226,41 +227,73 @@ class AssetHandover(models.Model):
     equipment_id = fields.Many2one('maintenance.equipment', required=True)
     installation_request_id = fields.Many2one('maintenance.request', 'Installation Work Order')
 
-    # Asset Details (auto-populated)
+    # Asset Details (auto-populated from PO/Invoice/Installation Report)
     asset_name = fields.Char(related='equipment_id.asset_name')
+    asset_type = fields.Char(related='equipment_id.asset_classification')
     make = fields.Char(related='equipment_id.make')
     model = fields.Char(related='equipment_id.model')
     serial_no = fields.Char(related='equipment_id.serial_mo')
+    mrp = fields.Monetary(related='equipment_id.mrp')
+    purchase_price = fields.Monetary(related='equipment_id.purchase_cost')
+    vendor_id = fields.Many2one(related='equipment_id.vendor_id')
 
     # Handover Details
     handover_date = fields.Date('Handover Date')
-    location_id = fields.Many2one('main.location')
-    department_id = fields.Many2one('main.division')
+    branch_id = fields.Many2one('hospital.branch', 'Hospital Branch')
+    block_id = fields.Many2one('hospital.block', 'Block')
+    floor_id = fields.Many2one('hospital.floor', 'Floor')
+    department_id = fields.Many2one('hospital.department', 'Department')
+    location_id = fields.Many2one('main.location', 'Location')
 
-    # Accessories & Components
-    accessory_ids = fields.One2many('asset.handover.accessory', 'handover_id')
-    consumable_ids = fields.One2many('asset.handover.consumable', 'handover_id')
+    # Accessories, Probes, Attachments & Consumables
+    accessory_ids = fields.One2many('asset.handover.accessory', 'handover_id', 'Accessories')
+    probe_ids = fields.One2many('asset.handover.probe', 'handover_id', 'Probes/Attachments')
+    consumable_ids = fields.One2many('asset.handover.consumable', 'handover_id', 'Consumables')
 
-    # Acknowledgements
+    # PMS and Calibration Schedule
+    pms_schedule = fields.Text('PMS Schedule')
+    calibration_schedule = fields.Text('Calibration Schedule')
+
+    # Warranty & Contract Details
+    warranty_start_date = fields.Date('Warranty Start')
+    warranty_end_date = fields.Date('Warranty End')
+    contract_type = fields.Selection([
+        ('bme', 'BME Maintained'),
+        ('amc', 'AMC'),
+        ('cmc', 'CMC'),
+        ('rental', 'Rental'),
+    ])
+    contract_start_date = fields.Date('Contract Start')
+    contract_end_date = fields.Date('Contract End')
+
+    # Acknowledgements (Multi-level as per FRS)
+    # BME Manager fills details
     bme_manager_id = fields.Many2one('res.users', 'BME Manager')
     bme_acknowledged = fields.Boolean()
     bme_ack_date = fields.Datetime()
 
-    user_id = fields.Many2one('res.users', 'Receiving User')
-    user_acknowledged = fields.Boolean()
-    user_ack_date = fields.Datetime()
+    # End User (Technician/Incharge Sister)
+    end_user_id = fields.Many2one('res.users', 'End User (Incharge)')
+    end_user_acknowledged = fields.Boolean()
+    end_user_ack_date = fields.Datetime()
 
-    hod_id = fields.Many2one('res.users', 'HOD')
+    # Department HOD (Intensivist/Nursing Superintendent)
+    hod_id = fields.Many2one('res.users', 'Department HOD')
     hod_acknowledged = fields.Boolean()
     hod_ack_date = fields.Datetime()
 
     state = fields.Selection([
         ('draft', 'Draft'),
-        ('pending_bme', 'Pending BME Acknowledgement'),
-        ('pending_user', 'Pending User Acknowledgement'),
+        ('pending_bme', 'Pending BME Manager'),
+        ('pending_user', 'Pending End User Acknowledgement'),
         ('pending_hod', 'Pending HOD Acknowledgement'),
         ('completed', 'Completed'),
     ])
+
+    # Notes:
+    # - Handing over form auto-generated from installation work order
+    # - SMS/Email notification sent to End User, HOD, Nursing Superintendent
+    # - Form saved in asset history once completed
 ```
 
 #### 3.2.3 Condemnation Module (`asset.condemnation`)
@@ -422,38 +455,47 @@ class AssetIncident(models.Model):
 ```python
 class AssetLoan(models.Model):
     _name = 'asset.loan'
-    _description = 'Internal Asset Loan'
+    _description = 'Internal Asset Loan (Standby Equipment)'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
     name = fields.Char('Loan Reference', readonly=True)
-    equipment_id = fields.Many2one('maintenance.equipment', required=True)
+    equipment_id = fields.Many2one('maintenance.equipment', 'Standby Equipment', required=True)
 
     loan_type = fields.Selection([
         ('dept_to_dept', 'Department to Department'),
-        ('bme_standby', 'BME Standby Issue'),
+        ('bme_standby', 'BME Standby Issue to Department'),
     ])
 
-    # From
-    from_department_id = fields.Many2one('main.division', 'From Department')
+    # From (Source)
+    from_department_id = fields.Many2one('hospital.department', 'From Department')
+    from_branch_id = fields.Many2one('hospital.branch', 'From Branch')
     from_location_id = fields.Many2one('main.location', 'From Location')
 
-    # To
-    to_department_id = fields.Many2one('main.division', 'To Department')
+    # To (Destination)
+    to_department_id = fields.Many2one('hospital.department', 'To Department')
+    to_branch_id = fields.Many2one('hospital.branch', 'To Branch')
     to_location_id = fields.Many2one('main.location', 'To Location')
 
+    # Request
     request_user_id = fields.Many2one('res.users', 'Requested By')
     request_date = fields.Datetime('Request Date')
+    request_reason = fields.Text('Reason for Request')
 
-    issue_user_id = fields.Many2one('res.users', 'Issued By')
+    # Approval
+    approved_by_id = fields.Many2one('res.users', 'Approved By')
+    approval_date = fields.Datetime('Approval Date')
+
+    # Issue
+    issue_user_id = fields.Many2one('res.users', 'Issued By (BME)')
     issue_date = fields.Datetime('Issue Date')
+    handover_remarks = fields.Text('Handover Remarks')
 
+    # Return
     expected_return_date = fields.Date('Expected Return')
     actual_return_date = fields.Date('Actual Return')
-
     return_user_id = fields.Many2one('res.users', 'Returned By')
-    received_user_id = fields.Many2one('res.users', 'Received By')
-
-    remarks = fields.Text('Remarks')
+    received_user_id = fields.Many2one('res.users', 'Received By (BME)')
+    return_condition = fields.Text('Return Condition Remarks')
 
     state = fields.Selection([
         ('draft', 'Draft'),
@@ -463,23 +505,50 @@ class AssetLoan(models.Model):
         ('returned', 'Returned'),
         ('closed', 'Closed'),
     ])
+
+    # Notes:
+    # - BME Department notified when asset transferred between departments
+    # - Transfer history saved in asset history
+    # - Report generated for list of transfers
 ```
 
-### 3.3 Extended Equipment Model
+### 3.3 Extended Equipment Model (Hospital Medical Equipment)
 
 ```python
 class MaintenanceEquipment(models.Model):
     _inherit = 'maintenance.equipment'
 
-    # === EXTENDED FIELDS FOR FRS COMPLIANCE ===
+    # === EXTENDED FIELDS FOR HOSPITAL ASSET MANAGEMENT ===
 
-    # Purchase & Financial
+    # Asset Classification
+    asset_classification = fields.Selection([
+        ('diagnostic', 'Diagnostic Equipment'),
+        ('therapeutic', 'Therapeutic Equipment'),
+        ('life_support', 'Life Support Equipment'),
+        ('monitoring', 'Patient Monitoring'),
+        ('laboratory', 'Laboratory Equipment'),
+        ('imaging', 'Imaging Equipment'),
+        ('surgical', 'Surgical Equipment'),
+        ('other', 'Other Medical Equipment'),
+    ])
+
+    # Hospital Location Hierarchy
+    branch_id = fields.Many2one('hospital.branch', 'Hospital Branch/Center')
+    block_id = fields.Many2one('hospital.block', 'Block')
+    floor_id = fields.Many2one('hospital.floor', 'Floor')
+    department_id = fields.Many2one('hospital.department', 'Department')
+    ward_id = fields.Many2one('hospital.ward', 'Ward/Unit')
+
+    # Purchase & Financial (from Central Pharmacy/BME Sub-stores)
     purchase_date = fields.Date('Purchase Date')
     purchase_order_ref = fields.Char('PO Reference')
     invoice_ref = fields.Char('Invoice Reference')
-    purchase_cost = fields.Monetary('Purchase Cost')
+    mrp = fields.Monetary('MRP of Asset')
+    purchase_cost = fields.Monetary('Purchased Price')
     currency_id = fields.Many2one('res.currency')
     vendor_id = fields.Many2one('res.partner', 'Vendor')
+    vendor_email = fields.Char(related='vendor_id.email')
+    vendor_phone = fields.Char(related='vendor_id.phone')
 
     # Warranty
     warranty_start_date = fields.Date('Warranty Start')
@@ -490,7 +559,7 @@ class MaintenanceEquipment(models.Model):
         ('not_applicable', 'N/A'),
     ], compute='_compute_warranty_status', store=True)
 
-    # Contract Status
+    # Contract Status (AMC/CMC/BME/Rental)
     contract_status = fields.Selection([
         ('warranty', 'Under Warranty'),
         ('amc', 'Under AMC'),
@@ -501,40 +570,60 @@ class MaintenanceEquipment(models.Model):
     ], compute='_compute_contract_status', store=True)
     current_contract_id = fields.Many2one('asset.contract', compute='_compute_current_contract')
 
-    # Installation
+    # Installation & Registration
+    registration_date = fields.Date('Registration Date in CAS')
     installation_date = fields.Date('Installation Date')
     installation_request_id = fields.Many2one('maintenance.request', 'Installation Work Order')
-    handover_id = fields.Many2one('asset.handover', 'Handover Form')
+    handover_id = fields.Many2one('asset.handover', 'Handing Over Form')
 
-    # Sub-Asset Hierarchy
+    # Sub-Asset Hierarchy (Parent/Child - e.g., Ventilator with Compressor)
     parent_equipment_id = fields.Many2one('maintenance.equipment', 'Parent Asset')
-    child_equipment_ids = fields.One2many('maintenance.equipment', 'parent_equipment_id', 'Sub-Assets')
+    child_equipment_ids = fields.One2many('maintenance.equipment', 'parent_equipment_id', 'Sub-Assets/Child Assets')
 
-    # Accessories
+    # Accessories, Probes, Attachments
     accessory_ids = fields.One2many('asset.accessory', 'equipment_id', 'Accessories')
+    probe_ids = fields.One2many('asset.probe', 'equipment_id', 'Probes/Attachments')
 
-    # Statutory Compliance
+    # PMS (Preventive Maintenance Schedule)
+    pms_frequency = fields.Integer('PMS Frequency (Days)')
+    pms_checklist_template_id = fields.Many2one('asset.checklist.template', 'PMS Checklist')
+
+    # Calibration (for IMD/IMTE Equipment)
+    last_calibration_date = fields.Date('Last Calibration')
+    next_calibration_date = fields.Date('Next Calibration Due')
+    calibration_frequency = fields.Integer('Calibration Frequency (Days)')
+    calibration_agency = fields.Char('Calibration Agency (External)')
+    calibration_certificate = fields.Binary('Calibration Certificate')
+    calibration_certificate_no = fields.Char('Certificate Number')
+
+    # Statutory Compliance (AERB/PNDT/Blood Bank)
     statutory_type = fields.Selection([
-        ('aerb', 'AERB'),
-        ('pndt', 'PNDT'),
-        ('blood_bank', 'Blood Bank'),
+        ('aerb', 'AERB (Radiology - X-Ray, CT, etc.)'),
+        ('pndt', 'PNDT (Ultrasound/Echo)'),
+        ('blood_bank', 'Blood Bank License'),
         ('none', 'None'),
     ])
-    statutory_license_no = fields.Char('License Number')
-    statutory_expiry_date = fields.Date('License Expiry')
+    statutory_license_no = fields.Char('License/Registration Number')
+    statutory_expiry_date = fields.Date('License Expiry Date')
+    statutory_renewal_date = fields.Date('Next Renewal Due')
     statutory_document = fields.Binary('License Document')
+    # AERB specific
+    aerb_procurement_license = fields.Char('AERB Procurement License')
+    aerb_site_approval = fields.Boolean('Site Drawing Approved')
+    aerb_qa_report_date = fields.Date('Last QA Report Date')  # Every 2 years
 
     # Condemnation
     is_condemned = fields.Boolean('Condemned')
     condemnation_id = fields.Many2one('asset.condemnation')
     condemnation_date = fields.Date()
 
-    # Calibration (for IMD)
-    last_calibration_date = fields.Date('Last Calibration')
-    next_calibration_date = fields.Date('Next Calibration Due')
-    calibration_frequency = fields.Integer('Calibration Frequency (Days)')
-    calibration_agency = fields.Char('Calibration Agency')
-    calibration_certificate = fields.Binary('Calibration Certificate')
+    # Asset Life (8 years typical for hospital equipment)
+    expected_life_years = fields.Integer('Expected Life (Years)', default=8)
+    end_of_life_date = fields.Date('End of Life Date', compute='_compute_end_of_life')
+
+    # User Assignment
+    assigned_user_id = fields.Many2one('res.users', 'Assigned To (User)')
+    assigned_technician_id = fields.Many2one('res.users', 'BME Technician')
 ```
 
 ---
@@ -617,53 +706,73 @@ FROM maintenance_equipment;
 
 ## Part 6: Security Model
 
-### 6.1 Security Groups (Enhanced)
+### 6.1 Security Groups (Hospital Roles)
 
-| Group | Access Level |
-|-------|-------------|
-| Asset User | Read equipment, create work orders |
-| Asset Technician | Process work orders, view contracts |
-| Asset Manager | Full CRUD on all modules |
-| Contract Manager | Manage contracts and renewals |
-| Condemnation Committee | Approve condemnations |
-| Gate Pass Security | Check-in/out gate passes |
-| Quality Manager | Manage incidents |
-| Admin | Full system access |
+| Group | Access Level | Hospital Role |
+|-------|-------------|---------------|
+| BME Basic User | Read equipment, create work orders | End Users, Nurses, Technicians |
+| BME Engineer | Process work orders, view contracts | BME Engineers/Technicians |
+| BME Manager | Full CRUD on maintenance modules | BME Manager, GM |
+| Department HOD | Approve handovers, view dept assets | Department HODs, Intensivists |
+| Contract Manager | Manage AMC/CMC contracts and renewals | Admin, Finance |
+| Condemnation Committee | Approve condemnations | Management, Admin, BME |
+| Gate Pass Security | Check-in/out gate passes | Security Personnel |
+| Quality Manager | Manage incidents, investigations | Quality Department |
+| Nursing Superintendent | View/acknowledge handovers | Nursing Leadership |
+| Hospital Admin | Full system access | Hospital Administration |
 
 ### 6.2 Record Rules
-- Equipment access based on plant/division assignment
-- Work orders filtered by maintenance type
-- Contracts visible to equipment owners
+- Equipment access based on branch/department assignment
+- Work orders filtered by maintenance type (Equipment/Tool/IMD/Building/IT)
+- Contracts visible to BME managers and assigned equipment users
+- Incidents visible to Quality department and concerned BME staff
+- Gate passes visible to Security, BME, and Admin
 
 ---
 
 ## Part 7: Integration Points
 
-### 7.1 HIMS Integration
-- API endpoint for equipment lookup
-- Work order creation from HIMS
-- Asset status synchronization
+### 7.1 HIMS (Hospital Information Management System) Integration
+- API endpoint for equipment lookup by department
+- Work order creation from HIMS interface
+- Asset status synchronization (available/under repair/condemned)
+- Central Pharmacy to BME Sub-stores transfer integration
 
-### 7.2 Accounting Integration
-- Contract billing automation
+### 7.2 Central Pharmacy Integration
+- CAPEX equipment delivery tracking from Central Pharmacy to BME Sub-stores
+- PO-based asset receipt and registration
+- Accessories and spares delivery against BME indent
+
+### 7.3 Accounting/Finance Integration
+- Contract billing automation (quarterly/half-yearly/annually)
 - Asset depreciation sync
-- Condemnation write-off
+- Condemnation financial write-off
+- Bill submission workflow to Accounts department
 
-### 7.3 SMS Gateway (SMS Country)
-- Ticket creation notification
-- Escalation alerts
-- Contract expiry reminders
+### 7.4 SMS Gateway (SMS Country)
+- Work order creation notification to BME Engineer
+- Escalation alerts to BME Manager/GM for critical equipment (24hr+ pending)
+- Contract expiry reminders (2 months before)
+- Statutory license renewal alerts
+- Handover acknowledgement notifications to End Users/HODs
+
+### 7.5 Email Notifications
+- Work order lifecycle (Created → Assigned → Resolved → Closed)
+- Critical equipment breakdown alerts to Management
+- PM schedule reminders
+- Calibration due alerts for IMD equipment
 
 ---
 
 ## Part 8: Deliverables
 
-1. **Module Package**: `aitc_asset_management` Odoo 19 module
-2. **User Documentation**: Complete user guide
-3. **Technical Documentation**: Developer guide
-4. **Migration Scripts**: Data migration tools
-5. **Test Cases**: Unit and integration tests
-6. **Training Materials**: User training deck
+1. **Module Package**: `aitc_hospital_asset_management` Odoo 19 Community module
+2. **User Documentation**: Complete user guide for BME staff, End Users, Management
+3. **Technical Documentation**: Developer guide and API documentation
+4. **Migration Scripts**: Data migration tools from existing mm_maintenance
+5. **Test Cases**: Unit and integration tests for all workflows
+6. **Training Materials**: Role-based training decks (BME, End Users, Management, Security)
+7. **PDF Report Templates**: Work Order, Handing Over Form, Gate Pass, Condemnation Form
 
 ---
 
@@ -671,42 +780,66 @@ FROM maintenance_equipment;
 
 | FRS Requirement | Model | Status |
 |-----------------|-------|--------|
-| Asset Registration | maintenance.equipment (extended) | Enhancement |
-| Asset Lists (AMC/CMC/etc.) | asset.contract + equipment filters | New |
-| Handing Over Form | asset.handover | New |
-| Work Order Management | maintenance.request (existing) | Available |
+| Asset Registration (CAPEX) | maintenance.equipment (extended) | Enhancement |
+| Asset Lists (AMC/CMC/BME/Warranty/Rental/Condemned) | asset.contract + equipment filters | New |
+| Handing Over Form (with acknowledgements) | asset.handover | New |
+| Work Order Management (BME Tickets) | maintenance.request (existing) | Available |
 | Breakdown Management | maintenance.request (existing) | Available |
-| PM Scheduling | maintenance.request + CRON | Available |
-| Calibration | maintenance.equipment + request | Enhancement |
-| Condemnation | asset.condemnation | New |
-| Incident Reporting | asset.incident | New |
-| Gate Pass | asset.gate.pass | New |
-| Internal Loan | asset.loan | New |
-| BME Stores | asset.stores | New |
-| Contract Management | asset.contract | New |
-| Dashboard | maintenance.dashboard.tile (enhanced) | Enhancement |
-| Notifications | mail.thread + SMS | Enhancement |
-| Mobile App | PWA / Responsive | Available |
+| PM Scheduling (Preventive Maintenance) | maintenance.request + CRON | Available |
+| Calibration (IMD/IMTE) | maintenance.equipment + request | Enhancement |
+| Condemnation (Committee Approval) | asset.condemnation | New |
+| Incident Reporting (Quality Dept) | asset.incident | New |
+| Gate Pass (Returnable/Non-returnable) | asset.gate.pass | New |
+| Internal Loan (Dept to Dept/BME Standby) | asset.loan | New |
+| BME Sub-stores (Spares/Accessories) | asset.bme.stores | New |
+| Contract Management (AMC/CMC Lifecycle) | asset.contract | New |
+| Dashboard (BME KPIs) | maintenance.dashboard.tile (enhanced) | Enhancement |
+| Notifications (Email/SMS) | mail.thread + SMS gateway | Enhancement |
+| Mobile App | PWA / Responsive Web | Available |
+| Statutory Compliance (AERB/PNDT/Blood Bank) | maintenance.equipment fields | New |
 
 ---
 
 ## Appendix B: Technical Specifications
 
-### Database Size Estimates
-- Equipment: 3,000-5,000 records
-- Work Orders: 50,000+ records (projected 3 years)
-- Contracts: 500-1,000 records
-- Gate Passes: 5,000+/year
+### Database Size Estimates (Hospital Context)
+- Medical Equipment: 3,000-5,000 records (across branches)
+- Work Orders/Tickets: 50,000+ records (projected 3 years, ~800/month)
+- Contracts (AMC/CMC): 500-1,000 records
+- Handing Over Forms: 500+/year (new CAPEX installations)
+- Gate Passes: 3,000-5,000/year
 - Incidents: 200-500/year
+- Internal Loans: 500-1,000/year
 
 ### Performance Considerations
-- Index critical search fields
-- Optimize SQL views for large datasets
+- Index critical search fields (equipment_id, department_id, contract_status)
+- Optimize SQL views for large datasets (MTBF/MTTR analytics)
 - Implement pagination for list views
-- Cache dashboard computations
+- Cache dashboard KPI computations
+- Scheduled CRON jobs for PM alerts, contract expiry, calibration due
+
+### Hospital-Specific Considerations
+- Multi-branch/center support
+- Department-wise access control
+- Critical equipment priority handling (ICU, OT, Emergency)
+- 24/7 escalation workflows for life-support equipment
+- Integration readiness for HIMS/Central Pharmacy
 
 ---
 
-*Document Version: 1.0*
+## Appendix C: Hospital Master Data Models
+
+| Model | Description | Examples |
+|-------|-------------|----------|
+| hospital.branch | Hospital branches/centers | Main Hospital, Branch A, Satellite Clinic |
+| hospital.block | Building blocks | Block A, Block B, Annexe |
+| hospital.floor | Floor levels | Ground Floor, 1st Floor, Basement |
+| hospital.department | Clinical/Admin departments | ICU, OT, Radiology, Cardiology, BME |
+| hospital.ward | Wards/Units within departments | ICU Ward 1, NICU, General Ward |
+
+---
+
+*Document Version: 1.1*
 *Created: March 2026*
+*Updated: Hospital Terminology*
 *Author: Arsenal ITC*
